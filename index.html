@@ -108,6 +108,7 @@
     button.big { width: 100%; padding: 14px 18px; font-size: 1.05rem; }
     button.ok { background: var(--ok-soft); border-color: #86efac; color: var(--ok); font-weight: 700; }
     button.again { background: var(--warn-soft); border-color: #fca5a5; color: var(--warn); font-weight: 700; }
+    button.danger { color: var(--warn); border-color: #fecaca; background: #fff5f5; }
     button.rec.on { background: var(--warn); border-color: var(--warn); color: #fff; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .bar {
@@ -142,6 +143,7 @@
       color: var(--blue);
     }
     .tag.review { background: #fef3c7; color: #92400e; }
+    .tag.test { background: #ede9fe; color: #5b21b6; }
     .zh-main {
       font-size: 1.5rem;
       font-weight: 700;
@@ -154,6 +156,12 @@
       margin-top: 16px;
       padding-top: 16px;
       border-top: 1px dashed var(--line);
+    }
+    .answer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
     .chunk-pill {
       display: inline-block;
@@ -182,6 +190,26 @@
       margin-top: 16px;
     }
     .summary-num { font-size: 2rem; font-weight: 700; color: var(--blue); }
+    .result-list {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .badge-ok { color: var(--ok); font-weight: 700; white-space: nowrap; }
+    .badge-no { color: var(--warn); font-weight: 700; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -203,6 +231,15 @@
           <div class="row">
             <button id="modeDrill" class="on">会话训练</button>
             <button id="modeDef">中中词卡</button>
+            <button id="modeTest">测验</button>
+          </div>
+        </div>
+
+        <div class="section" id="testSourceSection" hidden>
+          <span class="label">测验题型</span>
+          <div class="row">
+            <button id="testSrcDrill" class="on">会话</button>
+            <button id="testSrcDef">词卡</button>
           </div>
         </div>
 
@@ -219,6 +256,7 @@
           <div class="row">
             <button id="optPinyin" class="on">拼音开</button>
             <button id="optAuto">自动读</button>
+            <button class="danger" id="resetBtn">清记录</button>
           </div>
         </div>
 
@@ -239,6 +277,7 @@
           <div class="row" style="gap: 6px;">
             <span class="tag" id="qTag"></span>
             <span class="tag review" id="reviewTag" hidden>复习</span>
+            <span class="tag test" id="testTag" hidden>测验</span>
           </div>
           <button id="speakBtn">🔊 朗读</button>
         </div>
@@ -252,8 +291,13 @@
         </div>
 
         <div class="answer" id="answerBox" hidden>
-          <div class="zh-main" id="backZh"></div>
-          <div class="py" id="backPy"></div>
+          <div class="answer-top">
+            <div style="flex: 1; min-width: 0;">
+              <div class="zh-main" id="backZh"></div>
+              <div class="py" id="backPy"></div>
+            </div>
+            <button id="speakAnsBtn">🔊 读答案</button>
+          </div>
           <div class="chunk-pill" id="chunkPill" hidden></div>
 
           <div class="rec-box" id="playbackBox" hidden>
@@ -275,12 +319,13 @@
 
     <section id="endScreen" hidden>
       <header>
-        <h1>本轮完成</h1>
-        <span class="muted">7题</span>
+        <h1 id="endTitle">本轮完成</h1>
+        <span class="muted" id="endMeta">7题</span>
       </header>
       <div class="card" style="text-align: center;">
         <div class="summary-num" id="endScore">0 / 7</div>
         <p class="muted" id="endSub"></p>
+        <ul class="result-list" id="resultList" hidden></ul>
         <div class="grid2">
           <button id="endHome">选课</button>
           <button class="primary" id="endAgain">再来一轮</button>
@@ -398,8 +443,9 @@
       }
     ];
 
-    const SESSION_SIZE = 7;
+    const STUDY_SIZE = 7;
     const MAX_REVIEW = 3;
+    const TEST_SIZE = 10;
     const DAY_MS = 86400000;
     const today = () => Math.floor(Date.now() / DAY_MS);
 
@@ -408,10 +454,11 @@
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
     };
 
-    const SRS = store.get("yk_srs", {});
+    let SRS = store.get("yk_srs", {});
     let state = {
       lessons: store.get("yk_lessons", [CORPUS_LESSONS[0].id]),
-      mode: store.get("yk_mode", "drill"), // "drill" | "def"
+      mode: store.get("yk_mode", "drill"), // "drill" | "def" | "test"
+      testSource: store.get("yk_test_src", "drill"), // "drill" | "def"
       dir: store.get("yk_dir", "w2d"), // "w2d" | "d2w"
       pinyin: store.get("yk_pinyin", true),
       autoSpeak: store.get("yk_auto", false)
@@ -420,7 +467,8 @@
     let queue = [];
     let idx = 0;
     let knownCount = 0;
-    let recordings = new Map(); // key -> { url, blob }
+    let testRecords = []; // { label, known }
+    let recordings = new Map();
     let mediaRecorder = null;
     let recChunks = [];
     let activeRecKey = null;
@@ -432,13 +480,18 @@
     function saveState() {
       store.set("yk_lessons", state.lessons);
       store.set("yk_mode", state.mode);
+      store.set("yk_test_src", state.testSource);
       store.set("yk_dir", state.dir);
       store.set("yk_pinyin", state.pinyin);
       store.set("yk_auto", state.autoSpeak);
     }
 
-    function itemKey(item) {
-      return `${state.mode}:${item.id}`;
+    function effectiveKind() {
+      return state.mode === "test" ? state.testSource : state.mode;
+    }
+
+    function itemKey(item, kind = effectiveKind()) {
+      return `${kind}:${item.id}`;
     }
 
     function clearRecordings() {
@@ -456,12 +509,12 @@
       speechSynthesis.speak(u);
     }
 
-    function buildPool() {
+    function buildPool(kind = effectiveKind()) {
       const selected = CORPUS_LESSONS.filter((l) => state.lessons.includes(l.id));
       const pool = [];
       for (const lesson of selected) {
         for (const entry of lesson.entries) {
-          if (state.mode === "def") {
+          if (kind === "def") {
             pool.push({
               id: `def:${entry.id}`,
               kind: "def",
@@ -496,21 +549,29 @@
     function startSession() {
       if (!state.lessons.length) return;
       clearRecordings();
-      const pool = buildPool();
-      const T = today();
-
-      const due = shuffle(pool.filter((q) => {
-        const r = SRS[itemKey(q)];
-        return r && r.due <= T;
-      })).slice(0, MAX_REVIEW);
-
-      const dueIds = new Set(due.map((q) => q.id));
-      const rest = shuffle(pool.filter((q) => !dueIds.has(q.id)));
-
-      queue = [...due.map((q) => ({ ...q, isReview: true })), ...rest.slice(0, Math.max(0, SESSION_SIZE - due.length)).map((q) => ({ ...q, isReview: false }))];
-      queue = shuffle(queue);
-      idx = 0;
+      const isTest = state.mode === "test";
+      const kind = effectiveKind();
+      const pool = buildPool(kind);
+      testRecords = [];
       knownCount = 0;
+      idx = 0;
+
+      if (isTest) {
+        queue = shuffle(pool).slice(0, TEST_SIZE).map((q) => ({ ...q, isReview: false, isTest: true }));
+      } else {
+        const T = today();
+        const due = shuffle(pool.filter((q) => {
+          const r = SRS[itemKey(q, kind)];
+          return r && r.due <= T;
+        })).slice(0, MAX_REVIEW);
+        const dueIds = new Set(due.map((q) => q.id));
+        const rest = shuffle(pool.filter((q) => !dueIds.has(q.id)));
+        queue = [
+          ...due.map((q) => ({ ...q, isReview: true, isTest: false })),
+          ...rest.slice(0, Math.max(0, STUDY_SIZE - due.length)).map((q) => ({ ...q, isReview: false, isTest: false }))
+        ];
+        queue = shuffle(queue);
+      }
 
       showScreen("quizScreen");
       renderQuestion();
@@ -548,15 +609,22 @@
     }
 
     function updateHomeUI() {
+      const isTest = state.mode === "test";
+      const kind = effectiveKind();
       $("modeDrill").classList.toggle("on", state.mode === "drill");
       $("modeDef").classList.toggle("on", state.mode === "def");
-      $("dirSection").hidden = state.mode !== "def";
+      $("modeTest").classList.toggle("on", isTest);
+      $("testSourceSection").hidden = !isTest;
+      $("testSrcDrill").classList.toggle("on", state.testSource === "drill");
+      $("testSrcDef").classList.toggle("on", state.testSource === "def");
+      $("dirSection").hidden = kind !== "def";
       $("dirW2D").classList.toggle("on", state.dir === "w2d");
       $("dirD2W").classList.toggle("on", state.dir === "d2w");
       $("optPinyin").classList.toggle("on", state.pinyin);
       $("optPinyin").textContent = state.pinyin ? "拼音开" : "拼音关";
       $("optAuto").classList.toggle("on", state.autoSpeak);
       $("optAuto").textContent = state.autoSpeak ? "自动读开" : "自动读关";
+      $("startBtn").textContent = isTest ? `开始测验（${TEST_SIZE}题）` : `开始练习（${STUDY_SIZE}题）`;
       $("startBtn").disabled = state.lessons.length === 0;
 
       const mastered = Object.values(SRS).filter((r) => r && r.reps >= 1).length;
@@ -567,9 +635,22 @@
       stopRecordingIfNeeded();
       const q = queue[idx];
       if (!q) {
+        const total = testRecords.length || queue.length;
         showScreen("endScreen");
-        $("endScore").textContent = `${knownCount} / ${SESSION_SIZE}`;
-        $("endSub").textContent = "已保存";
+        $("endTitle").textContent = q?.isTest ? "测验完成" : (state.mode === "test" ? "测验完成" : "本轮完成");
+        $("endMeta").textContent = `${total}题`;
+        $("endScore").textContent = `${knownCount} / ${total}`;
+        const list = $("resultList");
+        if (state.mode === "test") {
+          $("endSub").textContent = "不计入复习记录";
+          list.hidden = false;
+          list.innerHTML = testRecords.map((r, i) =>
+            `<li class="result-item"><span>${i + 1}. ${esc(r.label)}</span><span class="${r.known ? "badge-ok" : "badge-no"}">${r.known ? "会了" : "再来一次"}</span></li>`
+          ).join("");
+        } else {
+          $("endSub").textContent = "已保存";
+          list.hidden = true;
+        }
         return;
       }
 
@@ -578,6 +659,7 @@
       $("answerBox").hidden = true;
       $("revealRow").hidden = false;
       $("reviewTag").hidden = !q.isReview;
+      $("testTag").hidden = !q.isTest;
       $("recStatus").textContent = "";
       $("recBtn").classList.remove("on");
       $("recBtn").textContent = "🎙 录音";
@@ -603,21 +685,21 @@
         $("frontPy").textContent = w2d && state.pinyin ? q.pinyin : "";
         $("frontPy").hidden = !(w2d && state.pinyin);
 
-        $("backZh").textContent = w2d ? q.def : `${q.word}（${q.pinyin}）`;
-        $("backPy").textContent = "";
-        $("backPy").hidden = true;
+        $("backZh").textContent = w2d ? q.def : q.word;
+        $("backPy").textContent = !w2d && state.pinyin ? q.pinyin : "";
+        $("backPy").hidden = !(!w2d && state.pinyin);
         $("chunkPill").hidden = true;
         if (state.autoSpeak && w2d) speak(q.word);
       }
 
-      const hasRec = recordings.has(itemKey(q));
+      const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
     }
 
     async function toggleRecording() {
       const q = queue[idx];
       if (!q) return;
-      const key = itemKey(q);
+      const key = itemKey(q, q.kind);
 
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
@@ -664,7 +746,16 @@
     function applyGrade(known) {
       stopRecordingIfNeeded();
       const q = queue[idx];
-      const key = itemKey(q);
+
+      if (q.isTest) {
+        testRecords.push({ label: q.kind === "drill" ? q.answer : q.word, known });
+        if (known) knownCount++;
+        idx++;
+        renderQuestion();
+        return;
+      }
+
+      const key = itemKey(q, q.kind);
       const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
 
       if (known) {
@@ -681,13 +772,21 @@
       renderQuestion();
     }
 
-    // イベント登録
     $("modeDrill").onclick = () => { state.mode = "drill"; saveState(); updateHomeUI(); };
     $("modeDef").onclick = () => { state.mode = "def"; saveState(); updateHomeUI(); };
+    $("modeTest").onclick = () => { state.mode = "test"; saveState(); updateHomeUI(); };
+    $("testSrcDrill").onclick = () => { state.testSource = "drill"; saveState(); updateHomeUI(); };
+    $("testSrcDef").onclick = () => { state.testSource = "def"; saveState(); updateHomeUI(); };
     $("dirW2D").onclick = () => { state.dir = "w2d"; saveState(); updateHomeUI(); };
     $("dirD2W").onclick = () => { state.dir = "d2w"; saveState(); updateHomeUI(); };
     $("optPinyin").onclick = () => { state.pinyin = !state.pinyin; saveState(); updateHomeUI(); };
     $("optAuto").onclick = () => { state.autoSpeak = !state.autoSpeak; saveState(); updateHomeUI(); };
+    $("resetBtn").onclick = () => {
+      if (!confirm("确定清空学习记录？")) return;
+      SRS = {};
+      localStorage.removeItem("yk_srs");
+      updateHomeUI();
+    };
     $("startBtn").onclick = startSession;
 
     $("backHome").onclick = () => { stopRecordingIfNeeded(); showScreen("homeScreen"); updateHomeUI(); };
@@ -696,11 +795,12 @@
       $("answerBox").hidden = false;
       $("revealRow").hidden = true;
       const q = queue[idx];
-      $("playbackBox").hidden = !recordings.has(itemKey(q));
+      $("playbackBox").hidden = !recordings.has(itemKey(q, q.kind));
     };
     $("recBtn").onclick = toggleRecording;
     $("playRecBtn").onclick = () => {
-      const rec = recordings.get(itemKey(queue[idx]));
+      const q = queue[idx];
+      const rec = recordings.get(itemKey(q, q.kind));
       if (!rec) return;
       if (currentAudio) currentAudio.pause();
       currentAudio = new Audio(rec.url);
@@ -711,6 +811,12 @@
       if (!q) return;
       if (q.kind === "drill") speak(q.prompt);
       else speak(state.dir === "w2d" ? q.word : q.def);
+    };
+    $("speakAnsBtn").onclick = () => {
+      const q = queue[idx];
+      if (!q) return;
+      if (q.kind === "drill") speak(q.answer);
+      else speak(state.dir === "w2d" ? q.def : q.word);
     };
     $("btnKnow").onclick = () => applyGrade(true);
     $("btnAgain").onclick = () => applyGrade(false);
