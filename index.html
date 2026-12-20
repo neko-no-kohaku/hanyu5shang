@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白鹭 Reflex Drill</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #1b6ca8;
+      --accent-soft: #e8f2fa;
+      --chunk-bg: #fff3c4;
+      --border: #e1e4e8;
+      --tag-reply: #e6f4ea;
+      --tag-reply-text: #137333;
+      --tag-ask: #fef7e0;
+      --tag-ask-text: #b06000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .controls, .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button, select {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tag.reply { background: var(--tag-reply); color: var(--tag-reply-text); }
+    .tag.ask { background: var(--tag-ask); color: var(--tag-ask-text); }
+    .prompt-zh {
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 6px 0 4px;
+    }
+    .pinyin {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .answer-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .chunk-highlight {
+      background: var(--chunk-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .chunk-chip {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .note {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>《白鹭》 Reflex Drill</h1>
+        <div class="sub">中中双方向 &amp; 相手の一言→返す/質問する（全27問）</div>
+      </div>
+      <div class="sub" id="progressText">-</div>
+    </header>
+
+    <div class="mode-tabs">
+      <button id="tabDrill" class="active">会話ドリル (27)</button>
+      <button id="tabDef">中中モード (9)</button>
+      <select id="wordFilter" title="対象語で絞り込み">
+        <option value="ALL">全9表現</option>
+      </select>
+    </div>
+
+    <div class="controls">
+      <button id="togglePinyin" class="active">ピンイン: ON</button>
+      <button id="toggleAutoSpeak">自動読み上げ: OFF</button>
+      <button id="shuffleBtn">シャッフル</button>
+      <button id="directionBtn" class="hidden">方向: 単語 → 説明</button>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <span id="cardBadge"></span>
+        <button id="speakPromptBtn">🔊 音声再生</button>
+      </div>
+      <div id="frontZh" class="prompt-zh"></div>
+      <div id="frontPinyin" class="pinyin"></div>
+
+      <div id="revealArea" class="answer-box hidden">
+        <div id="backZh" class="prompt-zh"></div>
+        <div id="backPinyin" class="pinyin"></div>
+        <div id="chunkChip" class="chunk-chip hidden"></div>
+        <div id="extraNote" class="note"></div>
+        <div class="actions">
+          <button id="speakAnswerBtn">🔊 返答・解説を再生</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="revealBtn" class="primary">答えを表示</button>
+        <button id="prevBtn">← 前へ</button>
+        <button id="nextBtn">次へ →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CORPUS = [
+      {
+        id: "meizhongbuzu",
+        word: "美中不足",
+        pinyin: "měi zhōng bù zú",
+        def: "大体上都很好，只是还有一点小缺点，让人觉得有点可惜。",
+        synonyms: "有点遗憾 / 唯一的小缺点",
+        nuance: "褒め言葉が先に来て、あとから「ひとつだけ惜しい点」を添えるときに使う。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "你觉得刚才那家咖啡馆怎么样？",
+            promptPinyin: "Nǐ juéde gāngcái nà jiā kāfēiguǎn zěnmeyàng?",
+            answer: "环境挺好的，美中不足的是没有插座。",
+            answerPinyin: "Huánjìng tǐng hǎo de, měi zhōng bù zú de shì méiyǒu chāzuò.",
+            chunk: "美中不足的是",
+            chunkLabel: "美中不足的是……",
+            note: "良い点を言ったあとに「ただ惜しいのは〜」と続ける定番の型"
+          },
+          {
+            type: "reply",
+            prompt: "他今天的演讲表现得怎么样？",
+            promptPinyin: "Tā jīntiān de yǎnjiǎng biǎoxiàn de zěnmeyàng?",
+            answer: "逻辑很清楚，就是超时了两分钟，有点美中不足。",
+            answerPinyin: "Luóji hěn qīngchu, jiùshì chāoshí le liǎng fēnzhōng, yǒudiǎn měi zhōng bù zú.",
+            chunk: "美中不足",
+            chunkLabel: "……，有点美中不足",
+            note: "惜しいポイントを先に言って、文末で「ちょっと惜しいね」と締める型"
+          },
+          {
+            type: "ask",
+            prompt: "我觉得这次旅行挺完美的，酒店、风景、吃得都满意。",
+            promptPinyin: "Wǒ juéde zhè cì lǚxíng tǐng wánměi de, jiǔdiàn, fēngjǐng, chī de dōu mǎnyì.",
+            answer: "真的吗？就没有一点美中不足的地方吗？",
+            answerPinyin: "Zhēn de ma? Jiù méiyǒu yìdiǎn měi zhōng bù zú de dìfang ma?",
+            chunk: "美中不足的地方",
+            chunkLabel: "美中不足的地方",
+            note: "「惜しい点・残念なところ」を名詞のかたまりで言う型"
+          }
+        ]
+      },
+      {
+        id: "shengying",
+        word: "生硬",
+        pinyin: "shēng yìng",
+        def: "说话、写文章或者做事不够自然，有点死板，听起来让人觉得别扭。",
+        synonyms: "不自然 / 僵硬 / 死板",
+        nuance: "文法は合っていても「硬すぎる・ぎこちない」と感じる表現や態度に使う。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "这个翻译是不是有点怪？",
+            promptPinyin: "Zhège fānyì shì bu shì yǒudiǎn guài?",
+            answer: "嗯，听起来有点生硬。",
+            answerPinyin: "Ńg, tīng qǐlái yǒudiǎn shēngyìng.",
+            chunk: "有点生硬",
+            chunkLabel: "听起来有点生硬",
+            note: "「读起来 / 显得 / 写得」にも差し替え可能"
+          },
+          {
+            type: "reply",
+            prompt: "这句话语法没错啊，怎么听着别扭？",
+            promptPinyin: "Zhè jù huà yǔfǎ méi cuò a, zěnme tīngzhe bièniu?",
+            answer: "语法没问题，但在日常聊天里用得太生硬了。",
+            answerPinyin: "Yǔfǎ méi wèntí, dàn zài rìcháng liáotiān lǐ yòng de tài shēngyìng le.",
+            chunk: "太生硬了",
+            chunkLabel: "用得太生硬",
+            note: "言い回しや表現の硬さを指摘する型"
+          },
+          {
+            type: "ask",
+            prompt: "我刚写的这封邮件，你帮我看看。",
+            promptPinyin: "Wǒ gāng xiě de zhè fēng yóujiàn, nǐ bāng wǒ kànkan.",
+            answer: "这句话是不是有点生硬？要不要改得客气一点？",
+            answerPinyin: "Zhè jù huà shì bu shì yǒudiǎn shēngyìng? Yào bu yào gǎi de kèqi yìdiǎn?",
+            chunk: "是不是有点生硬",
+            chunkLabel: "是不是有点生硬",
+            note: "文章や言い方を柔らかく確認する型"
+          }
+        ]
+      },
+      {
+        id: "buxunchang",
+        word: "不寻常",
+        pinyin: "bù xún cháng",
+        def: "跟平时很不一样，有点奇怪或者特别，让人觉得不太正常。",
+        synonyms: "异常 / 反常 / 特别",
+        nuance: "「普段と違うぞ？」と違和感や特別さを感じたときに使う。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "今天早上地铁人好少啊。",
+            promptPinyin: "Jīntiān zǎoshang dìtiě rén hǎo shǎo a.",
+            answer: "是啊，今天空得有点不寻常。",
+            answerPinyin: "Shì a, jīntiān kōng de yǒudiǎn bù xúncháng.",
+            chunk: "有点不寻常",
+            chunkLabel: "……得有点不寻常",
+            note: "「いつも以上に〜なのが変だ」と言う型"
+          },
+          {
+            type: "reply",
+            prompt: "他怎么一整天都没回消息？",
+            promptPinyin: "Tā zěnme yìzhěngtiān dōu méi huí xiāoxi?",
+            answer: "他平时回得很快，今天这样确实很不寻常。",
+            answerPinyin: "Tā píngshí huí de hěn kuài, jīntiān zhèyàng quèshí hěn bù xúncháng.",
+            chunk: "很不寻常",
+            chunkLabel: "确实很不寻常",
+            note: "相手の違和感を肯定してまとめる型"
+          },
+          {
+            type: "ask",
+            prompt: "今天公司楼下停了好多辆车。",
+            promptPinyin: "Jīntiān gōngsī lóuxià tíng le hǎo duō liàng chē.",
+            answer: "平时哪有这么多车啊，是不是发生什么不寻常的事了？",
+            answerPinyin: "Píngshí nǎ yǒu zhème duō chē a, shì bu shì fāshēng shénme bù xúncháng de shì le?",
+            chunk: "不寻常的事",
+            chunkLabel: "什么不寻常的事",
+            note: "「何か普通じゃない出来事」を名詞句で聞く型"
+          }
+        ]
+      },
+      {
+        id: "anwen",
+        word: "安稳",
+        pinyin: "ān wěn",
+        def: "心里踏实，没有担心和烦躁，生活、状态或者睡眠很平静。",
+        synonyms: "踏实 / 安定 / 平静",
+        nuance: "「安心できて落ち着いている」状態を表す。特に睡眠・生活・気持ちと相性がいい。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "终于搬完家收拾好了吧？",
+            promptPinyin: "Zhōngyú bān wán jiā shōushi hǎo le ba?",
+            answer: "嗯，今晚终于能睡个安稳觉了。",
+            answerPinyin: "Ńg, jīnwǎn zhōngyú néng shuì ge ānwěn jiào le.",
+            chunk: "睡个安稳觉",
+            chunkLabel: "睡个安稳觉",
+            note: "ぐっすり安心して眠る定番フレーズ"
+          },
+          {
+            type: "reply",
+            prompt: "换到新工作后感觉怎么样？",
+            promptPinyin: "Huàn dào xīn gōngzuò hòu gǎnjué zěnmeyàng?",
+            answer: "收入稳定下来了，生活比以前安稳多了。",
+            answerPinyin: "Shōurù wěndìng xiàlái le, shēnghuó bǐ yǐqián ānwěn duō le.",
+            chunk: "安稳多了",
+            chunkLabel: "比以前安稳多了",
+            note: "生活・状況・気持ちが落ち着いたことを表す型"
+          },
+          {
+            type: "ask",
+            prompt: "这周的任务是不是提前做完了？",
+            promptPinyin: "Zhè zhōu de rènwu shì bu shì tíqián zuò wán le?",
+            answer: "对呀，你这个周末总算能安稳地休息了吧？",
+            answerPinyin: "Duì ya, nǐ zhège zhōumò zǒngsuàn néng ānwěn de xiūxi le ba?",
+            chunk: "安稳地休息",
+            chunkLabel: "安稳地休息",
+            note: "「安稳地过日子 / 安稳地睡一觉」にも応用可"
+          }
+        ]
+      },
+      {
+        id: "weimian",
+        word: "未免",
+        pinyin: "wèi miǎn",
+        def: "说话人觉得某种做法、想法或者程度有点过头了，不太合适（带有一点委婉的批评或吐槽）。",
+        synonyms: "实在有点 / 难免太……了",
+        nuance: "断定しすぎず「さすがにちょっと〜すぎない？」と軽くツッコむときの副詞。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "才十月初，我想把暖气打开了。",
+            promptPinyin: "Cái shíyuè chū, wǒ xiǎng bǎ nuǎnqì dǎkāi le.",
+            answer: "现在就开，未免有点太早了吧。",
+            answerPinyin: "Xiànzài jiù kāi, wèimiǎn yǒudiǎn tài zǎo le ba.",
+            chunk: "未免有点太",
+            chunkLabel: "未免有点太……了吧",
+            note: "軽くツッコむときの定番フレーム"
+          },
+          {
+            type: "reply",
+            prompt: "广告上说从车站走过去只要五分钟。",
+            promptPinyin: "Guǎnggào shàng shuō cóng chēzhàn zǒu guòqù zhǐ yào wǔ fēnzhōng.",
+            answer: "还要等红绿灯呢，说五分钟未免太夸张了。",
+            answerPinyin: "Hái yào děng hónglǜdēng ne, shuō wǔ fēnzhōng wèimiǎn tài kuāzhāng le.",
+            chunk: "未免太",
+            chunkLabel: "未免太……了",
+            note: "評価や数字が極端すぎると感じるときの型"
+          },
+          {
+            type: "ask",
+            prompt: "我打算今天晚上就把整本书看完。",
+            promptPinyin: "Wǒ dǎsuàn jīntiān wǎnshang jiù bǎ zhěng běn shū kàn wán.",
+            answer: "这么多页，一晚上看完未免太累了吧？",
+            answerPinyin: "Zhème duō yè, yì wǎnshang kàn wán wèimiǎn tài lèi le ba?",
+            chunk: "未免太",
+            chunkLabel: "……未免太……了吧",
+            note: "相手の無理を気遣いつつ問い返す型"
+          }
+        ]
+      },
+      {
+        id: "shiyi",
+        word: "适宜",
+        pinyin: "shì yí",
+        def: "条件、时间、天气或者环境刚好合适，很适合做某件事。",
+        synonyms: "合适 / 适合",
+        nuance: "适合より少し客観的で、天気・温度・時期・場所などの「条件」によく使う。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "今天天气不错，要不要去公园吃午饭？",
+            promptPinyin: "Jīntiān tiānqì búcuò, yào bu yào qù gōngyuán chī wǔfàn?",
+            answer: "好啊，今天这个温度很适宜在外面吃。",
+            answerPinyin: "Hǎo a, jīntiān zhège wēndù hěn shìyí zài wàimiàn chī.",
+            chunk: "很适宜在",
+            chunkLabel: "很适宜在……",
+            note: "場所や環境が活動に合っていることを言う型"
+          },
+          {
+            type: "reply",
+            prompt: "睡前泡澡水越热越舒服吧？",
+            promptPinyin: "Shuìqián pàozǎo shuǐ yuè rè yuè shūfu ba?",
+            answer: "水太热反而容易精神，温热一点最适宜。",
+            answerPinyin: "Shuǐ tài rè fǎn'ér róngyì jīngshen, wēnrè yìdiǎn zuì shìyí.",
+            chunk: "最适宜",
+            chunkLabel: "……最适宜",
+            note: "条件や程度を比較して「〜が一番ちょうどいい」と締める型"
+          },
+          {
+            type: "ask",
+            prompt: "下周末我想带大家去郊外徒步。",
+            promptPinyin: "Xià zhōumò wǒ xiǎng dài dàjiā qù jiāowài túbù.",
+            answer: "最近老下雨，这个时候去山里适宜吗？",
+            answerPinyin: "Zuìjìn lǎo xiàyǔ, zhège shíhou qù shānlǐ shìyí ma?",
+            chunk: "适宜吗",
+            chunkLabel: "这个时候……适宜吗",
+            note: "時期や条件が適切か相談・確認する型"
+          }
+        ]
+      },
+      {
+        id: "peihe",
+        word: "配合",
+        pinyin: "pèi hé",
+        def: "两个人、两样东西或者几个部分互相帮助、互相搭配，让整体效果更好。",
+        synonyms: "搭配 / 合作 / 协作",
+        nuance: "色や味の「組み合わせ・相性」にも、人同士の「協力・息が合う」にも使える。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "你今天外套和鞋子的颜色挺搭的啊。",
+            promptPinyin: "Nǐ jīntiān wàitào hé xiézi de yánsè tǐng dā de a.",
+            answer: "谢谢，我也觉得这两个颜色配合得不错。",
+            answerPinyin: "Xièxie, wǒ yě juéde zhè liǎng ge yánsè pèihé de búcuò.",
+            chunk: "配合得不错",
+            chunkLabel: "配合得不错",
+            note: "色・味・仕事・人の息が合っているときの定番"
+          },
+          {
+            type: "reply",
+            prompt: "这两个功能放一起用效果怎么样？",
+            promptPinyin: "Zhè liǎng ge gōngnéng fàng yìqǐ yòng xiàoguǒ zěnmeyàng?",
+            answer: "配合起来用，效率高多了。",
+            answerPinyin: "Pèihé qǐlái yòng, xiàolǜ gāo duō le.",
+            chunk: "配合起来用",
+            chunkLabel: "配合起来用",
+            note: "2つのものを組み合わせて活用するときの型"
+          },
+          {
+            type: "ask",
+            prompt: "下周的活动准备工作挺多的。",
+            promptPinyin: "Xià zhōu de huódòng zhǔnbèi gōngzuò tǐng duō de.",
+            answer: "有没有需要我配合的地方？",
+            answerPinyin: "Yǒu méiyǒu xūyào wǒ pèihé de dìfang?",
+            chunk: "需要我配合的地方",
+            chunkLabel: "需要我配合的地方",
+            note: "相手に「協力できることはありますか」と聞く便利な型"
+          }
+        ]
+      },
+      {
+        id: "hebi",
+        word: "何必",
+        pinyin: "hé bì",
+        def: "用来反问对方，意思是“根本没有必要这样做，不用这么费劲”。",
+        synonyms: "没必要 / 不用这么……",
+        nuance: "反語の形（〜呢？）で「わざわざそこまでしなくてもいいのに」となだめる・止める。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "每次都要这么正式地说谢谢吗？",
+            promptPinyin: "Měicì dōu yào zhème zhèngshì de shuō xièxie ma?",
+            answer: "大家都这么熟了，何必这么客气呢。",
+            answerPinyin: "Dàjiā dōu zhème shú le, hébì zhème kèqi ne.",
+            chunk: "何必这么客气呢",
+            chunkLabel: "何必这么客气呢",
+            note: "「何必这么急 / 何必这么认真」に差し替え可能"
+          },
+          {
+            type: "reply",
+            prompt: "过两天就到了，我要不要寄个加急？",
+            promptPinyin: "Guò liǎng tiān jiù dào le, wǒ yào bu yào jì ge jiājí?",
+            answer: "反正也不急，何必多花那个钱呢。",
+            answerPinyin: "Fǎnzhèng yě bù jí, hébì duō huā nàge qián ne.",
+            chunk: "何必多花那个钱",
+            chunkLabel: "何必多花那个钱",
+            note: "無駄な出費や手間を止める定番の言い回し"
+          },
+          {
+            type: "ask",
+            prompt: "他没回我消息，我打算再发十条问问。",
+            promptPinyin: "Tā méi huí wǒ xiāoxi, wǒ dǎsuàn zài fā shí tiáo wènwen.",
+            answer: "才过十分钟，何必这么着急呢？",
+            answerPinyin: "Cái guò shí fēnzhōng, hébì zhème zháojí ne?",
+            chunk: "何必这么",
+            chunkLabel: "何必这么……呢？",
+            note: "相手の焦りやこだわりをなだめる反語"
+          }
+        ]
+      },
+      {
+        id: "xian",
+        word: "嫌",
+        pinyin: "xián",
+        def: "觉得某样东西太多、太少、太贵、太麻烦，心里不太满意，所以不想选或者不想做。",
+        synonyms: "觉得太……而不喜欢 / 讨厌",
+        nuance: "単なる「好きじゃない」ではなく、「〜すぎる／足りないから嫌だ（だからやめた）」という理由とセットで使う。",
+        drills: [
+          {
+            type: "reply",
+            prompt: "那家餐厅挺好吃的，怎么去的人不多？",
+            promptPinyin: "Nà jiā cāntīng tǐng hǎochī de, zěnme qù de rén bù duō?",
+            answer: "味道不错，就是大家嫌它有点贵。",
+            answerPinyin: "Wèidào búcuò, jiùshì dàjiā xián tā yǒudiǎn guì.",
+            chunk: "嫌它有点",
+            chunkLabel: "嫌它有点……",
+            note: "「嫌贵 / 嫌远 / 嫌吵」のように理由をサラッと言う型"
+          },
+          {
+            type: "reply",
+            prompt: "这条路近是近，你怎么不走？",
+            promptPinyin: "Zhè tiáo lù jìn shì jìn, nǐ zěnme bù zǒu?",
+            answer: "要换三次车，我嫌太麻烦了。",
+            answerPinyin: "Yào huàn sān cì chē, wǒ xián tài máfan le.",
+            chunk: "嫌太麻烦了",
+            chunkLabel: "我嫌太……了",
+            note: "自分の「面倒だな・嫌だな」をそのまま伝える型"
+          },
+          {
+            type: "ask",
+            prompt: "我朋友看了那套房子，最后没租。",
+            promptPinyin: "Wǒ péngyou kàn le nà tào fángzi, zuìhòu méi zū.",
+            answer: "是不是嫌那儿离车站太远了？",
+            answerPinyin: "Shì bu shì xián nàr lí chēzhàn tài yuǎn le?",
+            chunk: "嫌",
+            chunkLabel: "是不是嫌……太……了",
+            note: "相手の不満ポイントを推測して聞く型"
+          }
+        ]
+      }
+    ];
+
+    let mode = "drill"; // "drill" | "def"
+    let defDirection = "word2def"; // "word2def" | "def2word"
+    let showPinyin = true;
+    let autoSpeak = false;
+    let revealed = false;
+    let items = [];
+    let index = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function highlightChunk(text, chunk) {
+      if (!chunk) return escapeHtml(text);
+      const safeText = escapeHtml(text);
+      const safeChunk = escapeHtml(chunk);
+      return safeText.replace(safeChunk, `<span class="chunk-highlight">${safeChunk}</span>`);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function buildItems() {
+      const filter = $("wordFilter").value;
+      const source = filter === "ALL" ? CORPUS : CORPUS.filter((x) => x.id === filter);
+
+      if (mode === "drill") {
+        items = source.flatMap((entry) =>
+          entry.drills.map((d, i) => ({
+            kind: "drill",
+            word: entry.word,
+            pinyin: entry.pinyin,
+            number: i + 1,
+            ...d
+          }))
+        );
+      } else {
+        items = source.map((entry) => ({
+          kind: "def",
+          ...entry
+        }));
+      }
+      index = 0;
+      revealed = false;
+    }
+
+    function render() {
+      const item = items[index];
+      if (!item) return;
+
+      revealed = false;
+      $("revealArea").classList.add("hidden");
+      $("directionBtn").classList.toggle("hidden", mode !== "def");
+      $("progressText").textContent = `${index + 1} / ${items.length}`;
+
+      if (item.kind === "drill") {
+        const badgeClass = item.type === "ask" ? "ask" : "reply";
+        const badgeText = item.type === "ask" ? "こちらから質問" : "返事";
+        $("cardBadge").innerHTML = `<span class="tag ${badgeClass}">${badgeText}</span> <strong>${escapeHtml(item.word)}</strong> #${item.number}`;
+        $("frontZh").textContent = item.prompt;
+        $("frontPinyin").textContent = showPinyin ? item.promptPinyin : "";
+        $("frontPinyin").classList.toggle("hidden", !showPinyin);
+
+        $("backZh").innerHTML = highlightChunk(item.answer, item.chunk);
+        $("backPinyin").textContent = showPinyin ? item.answerPinyin : "";
+        $("backPinyin").classList.toggle("hidden", !showPinyin);
+
+        $("chunkChip").textContent = `使える部品: ${item.chunkLabel}`;
+        $("chunkChip").classList.remove("hidden");
+        $("extraNote").textContent = item.note;
+
+        if (autoSpeak) speak(item.prompt);
+      } else {
+        const isW2D = defDirection === "word2def";
+        $("cardBadge").innerHTML = `<strong>中中モード</strong>（${isW2D ? "単語 → 説明" : "説明 → 単語"}）`;
+        $("frontZh").textContent = isW2D ? item.word : item.def;
+        $("frontPinyin").textContent = isW2D && showPinyin ? item.pinyin : "";
+        $("frontPinyin").classList.toggle("hidden", !(isW2D && showPinyin));
+
+        $("backZh").textContent = isW2D ? item.def : `${item.word}（${item.pinyin}）`;
+        $("backPinyin").textContent = `近义词: ${item.synonyms}`;
+        $("backPinyin").classList.remove("hidden");
+        $("chunkChip").classList.add("hidden");
+        $("extraNote").textContent = item.nuance;
+
+        if (autoSpeak && isW2D) speak(item.word);
+      }
+
+      $("prevBtn").disabled = index === 0;
+      $("nextBtn").disabled = index === items.length - 1;
+    }
+
+    // フィルタ初期化
+    CORPUS.forEach((entry) => {
+      const opt = document.createElement("option");
+      opt.value = entry.id;
+      opt.textContent = entry.word;
+      $("wordFilter").appendChild(opt);
+    });
+
+    $("tabDrill").onclick = () => {
+      mode = "drill";
+      $("tabDrill").classList.add("active");
+      $("tabDef").classList.remove("active");
+      buildItems();
+      render();
+    };
+    $("tabDef").onclick = () => {
+      mode = "def";
+      $("tabDef").classList.add("active");
+      $("tabDrill").classList.remove("active");
+      buildItems();
+      render();
+    };
+    $("wordFilter").onchange = () => { buildItems(); render(); };
+    $("togglePinyin").onclick = () => {
+      showPinyin = !showPinyin;
+      $("togglePinyin").textContent = `ピンイン: ${showPinyin ? "ON" : "OFF"}`;
+      $("togglePinyin").classList.toggle("active", showPinyin);
+      render();
+    };
+    $("toggleAutoSpeak").onclick = () => {
+      autoSpeak = !autoSpeak;
+      $("toggleAutoSpeak").textContent = `自動読み上げ: ${autoSpeak ? "ON" : "OFF"}`;
+      $("toggleAutoSpeak").classList.toggle("active", autoSpeak);
+    };
+    $("directionBtn").onclick = () => {
+      defDirection = defDirection === "word2def" ? "def2word" : "word2def";
+      $("directionBtn").textContent = `方向: ${defDirection === "word2def" ? "単語 → 説明" : "説明 → 単語"}`;
+      render();
+    };
+    $("shuffleBtn").onclick = () => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      index = 0;
+      render();
+    };
+    $("revealBtn").onclick = () => {
+      revealed = !revealed;
+      $("revealArea").classList.toggle("hidden", !revealed);
+      $("revealBtn").textContent = revealed ? "答えを隠す" : "答えを表示";
+    };
+    $("prevBtn").onclick = () => { if (index > 0) { index--; render(); } };
+    $("nextBtn").onclick = () => { if (index < items.length - 1) { index++; render(); } };
+
+    $("speakPromptBtn").onclick = () => {
+      const item = items[index];
+      if (!item) return;
+      if (item.kind === "drill") speak(item.prompt);
+      else speak(defDirection === "word2def" ? item.word : item.def);
+    };
+    $("speakAnswerBtn").onclick = () => {
+      const item = items[index];
+      if (!item) return;
+      if (item.kind === "drill") speak(item.answer);
+      else speak(defDirection === "word2def" ? item.def : item.word);
+    };
+
+    buildItems();
+    render();
+  </script>
+</body>
+</html>
