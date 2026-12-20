@@ -174,7 +174,7 @@
       font-weight: 600;
     }
     .hint-box {
-  　　　display: inline-block;
+      display: inline-block;
       margin-top: 6px;
       padding: 5px 10px;
       border-radius: 8px;
@@ -369,7 +369,7 @@
       testSource: store.get("yk_test_src", "drill"),
       dir: store.get("yk_dir", "w2d"),
       pinyin: store.get("yk_pinyin", true),
-      autoSpeak: store.get("yk_auto", false)
+      autoSpeak: store.get("yk_auto", false),
       hint: store.get("yk_hint", true)
     };
 
@@ -639,6 +639,12 @@
         $("chunkPill").textContent = q.chunk;
         $("chunkPill").hidden = !q.chunk;
         if (state.autoSpeak) speak(q.prompt);
+
+        const hintText = q.chunk || q.word;
+        $("hintBox").hidden = !(state.hint && hintText);
+        if (state.hint && hintText) {
+          $("hintBox").innerHTML = `提示：<b>${esc(hintText)}</b>`;
+        }
       } else {
         const w2d = state.dir === "w2d";
         $("qTag").textContent = w2d ? "词 → 解" : "解 → 词";
@@ -653,11 +659,7 @@
         if (state.autoSpeak && w2d) speak(q.word);
         $("hintBox").hidden = true;
       }
-      const hintText = q.chunk || q.word;
-      $("hintBox").hidden = !(state.hint && hintText);
-      if (state.hint && hintText) {
-        $("hintBox").innerHTML = `提示：<b>${esc(hintText)}</b>`;
-      }
+
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
     }
