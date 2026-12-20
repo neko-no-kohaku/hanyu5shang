@@ -173,6 +173,20 @@
       font-size: 0.85rem;
       font-weight: 600;
     }
+    .hint-box {
+  　　　display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .hint-box b {
+      color: var(--blue);
+      font-weight: 600;
+    }
     .rec-box {
       margin-top: 12px;
       padding: 10px 12px;
@@ -256,6 +270,7 @@
           <div class="row">
             <button id="optPinyin" class="on">拼音开</button>
             <button id="optAuto">自动读</button>
+            <button id="optHint" class="on">提示开</button>
             <button class="danger" id="resetBtn">清记录</button>
           </div>
         </div>
@@ -284,6 +299,7 @@
 
         <div class="zh-main" id="frontZh"></div>
         <div class="py" id="frontPy"></div>
+        <div id="hintBox" class="hint-box" hidden></div>
 
         <div class="row" id="recordRow">
           <button class="rec" id="recBtn">🎙 录音</button>
@@ -354,6 +370,7 @@
       dir: store.get("yk_dir", "w2d"),
       pinyin: store.get("yk_pinyin", true),
       autoSpeak: store.get("yk_auto", false)
+      hint: store.get("yk_hint", true)
     };
 
     let corpusManifest = [];
@@ -379,6 +396,7 @@
       store.set("yk_dir", state.dir);
       store.set("yk_pinyin", state.pinyin);
       store.set("yk_auto", state.autoSpeak);
+      store.set("yk_hint", state.hint);
     }
 
     function effectiveKind() {
@@ -562,6 +580,8 @@
       $("dirD2W").classList.toggle("on", state.dir === "d2w");
       $("optPinyin").classList.toggle("on", state.pinyin);
       $("optPinyin").textContent = state.pinyin ? "拼音开" : "拼音关";
+      $("optHint").classList.toggle("on", state.hint);
+      $("optHint").textContent = state.hint ? "提示开" : "提示关";
       $("optAuto").classList.toggle("on", state.autoSpeak);
       $("optAuto").textContent = state.autoSpeak ? "自动读开" : "自动读关";
       $("startBtn").textContent = isTest ? `开始测验（${TEST_SIZE}题）` : `开始练习（${STUDY_SIZE}题）`;
@@ -631,8 +651,13 @@
         $("backPy").hidden = !(!w2d && state.pinyin);
         $("chunkPill").hidden = true;
         if (state.autoSpeak && w2d) speak(q.word);
+        $("hintBox").hidden = true;
       }
-
+      const hintText = q.chunk || q.word;
+      $("hintBox").hidden = !(state.hint && hintText);
+      if (state.hint && hintText) {
+        $("hintBox").innerHTML = `提示：<b>${esc(hintText)}</b>`;
+      }
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
     }
@@ -721,6 +746,7 @@
     $("dirW2D").onclick = () => { state.dir = "w2d"; saveState(); updateHomeUI(); };
     $("dirD2W").onclick = () => { state.dir = "d2w"; saveState(); updateHomeUI(); };
     $("optPinyin").onclick = () => { state.pinyin = !state.pinyin; saveState(); updateHomeUI(); };
+    $("optHint").onclick = () => { state.hint = !state.hint; saveState(); updateHomeUI(); };
     $("optAuto").onclick = () => { state.autoSpeak = !state.autoSpeak; saveState(); updateHomeUI(); };
     $("resetBtn").onclick = () => {
       if (!confirm("确定清空学习记录？")) return;
