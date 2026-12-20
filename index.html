@@ -467,6 +467,7 @@
               word: entry.word,
               pinyin: entry.pinyin,
               def: entry.def
+              defPinyin: entry.defPinyin || ""
             });
           } else {
             (entry.drills || []).forEach((d, i) => {
@@ -636,8 +637,8 @@
         $("backZh").innerHTML = safeChunk ? safeAns.replace(safeChunk, `<span class="chunk-mark">${safeChunk}</span>`) : safeAns;
         $("backPy").textContent = state.pinyin ? q.answerPinyin : "";
         $("backPy").hidden = !state.pinyin;
-        $("chunkPill").textContent = q.chunk;
-        $("chunkPill").hidden = !q.chunk;
+        $("chunkPill").textContent = "";
+        $("chunkPill").hidden = true;
         if (state.autoSpeak) speak(q.prompt);
 
         const hintText = q.chunk || q.word;
