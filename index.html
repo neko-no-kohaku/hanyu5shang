@@ -466,7 +466,7 @@
               kind: "def",
               word: entry.word,
               pinyin: entry.pinyin,
-              def: entry.def
+              def: entry.def,
               defPinyin: entry.defPinyin || ""
             });
           } else {
@@ -650,17 +650,18 @@
         const w2d = state.dir === "w2d";
         $("qTag").textContent = w2d ? "词 → 解" : "解 → 词";
         $("frontZh").textContent = w2d ? q.word : q.def;
-        $("frontPy").textContent = w2d && state.pinyin ? q.pinyin : "";
-        $("frontPy").hidden = !(w2d && state.pinyin);
+        const frontPy = w2d ? q.pinyin : q.defPinyin;
+        $("frontPy").textContent = state.pinyin && frontPy ? frontPy : "";
+        $("frontPy").hidden = !(state.pinyin && frontPy);
 
         $("backZh").textContent = w2d ? q.def : q.word;
-        $("backPy").textContent = !w2d && state.pinyin ? q.pinyin : "";
-        $("backPy").hidden = !(!w2d && state.pinyin);
+        const backPy = w2d ? q.defPinyin : q.pinyin;
+        $("backPy").textContent = state.pinyin && backPy ? backPy : "";
+        $("backPy").hidden = !(state.pinyin && backPy);
         $("chunkPill").hidden = true;
         if (state.autoSpeak && w2d) speak(q.word);
         $("hintBox").hidden = true;
       }
-
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
     }
