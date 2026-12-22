@@ -1,3 +1,12 @@
 [
-  { "id": "bailu", "title": "白鹭", "file": "corpus/bailu.json" }
+  {
+    "id": "bailu",
+    "title": "白鹭",
+    "file": "corpus/bailu.json"
+  },
+  {
+    "id": "test2",
+    "title": "测试课",
+    "file": "corpus/test2.json"
+  }
 ]
