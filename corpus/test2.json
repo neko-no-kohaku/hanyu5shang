@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "ceshi",
+      "word": "测试",
+      "pinyin": "cè shì",
+      "def": "为了确认是否能正常运转而做的检查。",
+      "defPinyin": "wèile quèrèn shìfou néng zhèngcháng yùnzhuǎn ér zuò de jiǎnchá.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "新功能上线前要做什么？",
+          "promptPinyin": "Xīn gōngnéng shàngxiàn qián yào zuò shénme?",
+          "answer": "先做一轮测试再说。",
+          "answerPinyin": "Xiān zuò yì lún cèshì zài shuō.",
+          "chunk": "做一轮测试"
+        }
+      ]
+    }
+  ]
+}
