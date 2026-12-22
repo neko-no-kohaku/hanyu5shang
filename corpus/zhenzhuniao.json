@@ -1,0 +1,566 @@
+{
+  "entries": [
+    {
+      "id": "ba",
+      "word": "扒",
+      "pinyin": "bā",
+      "def": "用手或工具把遮挡的东西向两边分开，或者抓住边缘靠在那里。",
+      "defPinyin": "yòng shǒu huò gōngjù bǎ zhēdǎng de dōngxi xiàng liǎngbiān fēnkāi, huòzhě zhuāzhù biānyuán kào zài nàli.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "窗帘拉上了，怎么知道外面下没下雨？",
+          "promptPinyin": "Chuānglián lāshàng le, zěnme zhīdào wàimiàn xià méi xiàyǔ?",
+          "answer": "扒开缝隙看一眼就知道了。",
+          "answerPinyin": "Bākāi fèngxì kàn yì yǎn jiù zhīdào le.",
+          "chunk": "扒开"
+        },
+        {
+          "type": "reply",
+          "prompt": "别老扒着门框往里偷看。",
+          "promptPinyin": "Bié lǎo bāzhe ménkuàng wàng lǐ tōukàn.",
+          "answer": "我只是扒着看一眼，确认一下会议室空没空。",
+          "answerPinyin": "Wǒ zhǐshì bāzhe kàn yì yǎn, quèrèn yíxià huìyìshì kōng méi kōng.",
+          "chunk": "扒着"
+        },
+        {
+          "type": "ask",
+          "prompt": "草丛里好像有只小猫。",
+          "promptPinyin": "Cǎocóng lǐ hǎoxiàng yǒu zhī xiǎomāo.",
+          "answer": "要不要轻轻扒开草叶找找？",
+          "answerPinyin": "Yào bu yào qīngqīng bākāi cǎoyè zhǎozhao?",
+          "chunk": "扒开"
+        }
+      ]
+    },
+    {
+      "id": "xian",
+      "word": "掀",
+      "pinyin": "xiān",
+      "def": "把盖在上面的东西向上揭开或翻起。",
+      "defPinyin": "bǎ gàizài shàngmian de dōngxi xiàng shàng jiēkāi huò fānqǐ.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "锅里的汤滚了吗？",
+          "promptPinyin": "Guō lǐ de tāng gǔn le ma?",
+          "answer": "掀开锅盖瞄一眼就知道了。",
+          "answerPinyin": "Xiānkāi guōgài miáo yì yǎn jiù zhīdào le.",
+          "chunk": "掀开"
+        },
+        {
+          "type": "reply",
+          "prompt": "风太大了，帐篷没事吧？",
+          "promptPinyin": "Fēng tài dà le, zhàngpeng méishì ba?",
+          "answer": "刚才差点被掀翻，幸好我提前压了石头。",
+          "answerPinyin": "Gāngcái chàdiǎn bèi xiānfān, xìnghǎo wǒ tíqián yā le shítou.",
+          "chunk": "掀翻"
+        }
+      ]
+    },
+    {
+      "id": "zuan",
+      "word": "钻",
+      "pinyin": "zuān",
+      "def": "穿过狭窄的空隙，或者进入某个较小的空间里。",
+      "defPinyin": "chuānguò xiázhǎi de kòngxì, huòzhě jìnrù mǒuge jiào xiǎo de kōngjiān lǐ.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "小狗怎么不见了？",
+          "promptPinyin": "Xiǎogǒu zěnme bú jiàn le?",
+          "answer": "估计又钻到沙发底下去了。",
+          "answerPinyin": "Gūjì yòu zuāndào shāfā dǐxia qù le.",
+          "chunk": "钻到"
+        },
+        {
+          "type": "reply",
+          "prompt": "早高峰开车真累。",
+          "promptPinyin": "Zǎogāofēng kāichē zhēn lèi.",
+          "answer": "是啊，还得在车流里钻来钻去。",
+          "answerPinyin": "Shì a, hái děi zài chēliú lǐ zuān lái zuān qù.",
+          "chunk": "钻来钻去"
+        },
+        {
+          "type": "ask",
+          "prompt": "雨突然变大了。",
+          "promptPinyin": "Yǔ tūrán biàn dà le.",
+          "answer": "我们赶紧钻进旁边的咖啡馆躲躲？",
+          "answerPinyin": "Wǒmen gǎnjǐn zuānjìn pángbiān de kāfēiguǎn duǒduo?",
+          "chunk": "钻进"
+        }
+      ]
+    },
+    {
+      "id": "zhuo",
+      "word": "啄",
+      "pinyin": "zhuó",
+      "def": "鸟类用嘴反复敲击或夹取东西。",
+      "defPinyin": "niǎolèi yòng zuǐ fǎnfù qiāojī huò jiāqǔ dōngxi.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "阳台栏杆上那只鸽子在干嘛？",
+          "promptPinyin": "Yángtái lángān shàng nà zhī gēzi zài gànmá?",
+          "answer": "在啄面包屑呢，别吓着它。",
+          "answerPinyin": "Zài zhuó miànbāoxiè ne, bié xiàzhe tā.",
+          "chunk": "啄"
+        },
+        {
+          "type": "reply",
+          "prompt": "木头怎么有小洞？",
+          "promptPinyin": "Mùtou zěnme yǒu xiǎodòng?",
+          "answer": "可能是啄木鸟啄出来的。",
+          "answerPinyin": "Kěnéng shì zhuómùniǎo zhuó chūlai de.",
+          "chunk": "啄出来"
+        }
+      ]
+    },
+    {
+      "id": "fu",
+      "word": "抚",
+      "pinyin": "fǔ",
+      "def": "轻轻地摸，顺着毛发或表面擦过，常带安慰的意思。",
+      "defPinyin": "qīngqīng de mō, shùnzhe máofa huò biǎomiàn cāguò, cháng dài ānwèi de yìsi.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "猫刚洗完澡有点发抖。",
+          "promptPinyin": "Māo gāng xǐwán zǎo yǒudiǎn fādǒu.",
+          "answer": "用毛巾裹着轻轻抚一抚，它就安心了。",
+          "answerPinyin": "Yòng máojīn guǒzhe qīngqīng fǔ yì fǔ, tā jiù ānxīn le.",
+          "chunk": "抚一抚"
+        },
+        {
+          "type": "reply",
+          "prompt": "他今天情绪不太稳。",
+          "promptPinyin": "Tā jīntiān qíngxù bú tài wěn.",
+          "answer": "先别急着给建议，先安抚一下他的情绪吧。",
+          "answerPinyin": "Xiān bié jízhe gěi jiànyì, xiān ānfǔ yíxià tā de qíngxù ba.",
+          "chunk": "安抚"
+        },
+        {
+          "type": "ask",
+          "prompt": "那块木雕摸起来手感怎么样？",
+          "promptPinyin": "Nà kuài mùdiāo mō qǐlái shǒugǎn zěnmeyàng?",
+          "answer": "你伸手抚一下就知道了，很温润。",
+          "answerPinyin": "Nǐ shēnshǒu fǔ yíxià jiù zhīdào le, hěn wēnrùn.",
+          "chunk": "抚一下"
+        }
+      ]
+    },
+    {
+      "id": "aijin",
+      "word": "挨近",
+      "pinyin": "āi jìn",
+      "def": "慢慢地靠近、贴近某个地方或某个人。",
+      "defPinyin": "mànman de kàojìn, tiējìn mǒuge dìfang huò mǒuge rén.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "那只流浪猫今天让你摸了吗？",
+          "promptPinyin": "Nà zhī liúlàngmāo jīntiān ràng nǐ mō le ma?",
+          "answer": "还没有，不过它已经肯主动挨近我了。",
+          "answerPinyin": "Hái méiyǒu, búguò tā yǐjīng kěn zhǔdòng āijìn wǒ le.",
+          "chunk": "挨近"
+        },
+        {
+          "type": "reply",
+          "prompt": "地铁人太多，站稳点。",
+          "promptPinyin": "Dìtiě rén tài duō, zhànwěn diǎn.",
+          "answer": "行，我往门边挨近一点。",
+          "answerPinyin": "Xíng, wǒ wǎng ménbiān āijìn yìdiǎn.",
+          "chunk": "挨近一点"
+        },
+        {
+          "type": "ask",
+          "prompt": "照片里你们怎么站得这么远？",
+          "promptPinyin": "Zhàopiàn lǐ nǐmen zěnme zhàn de zhème yuǎn?",
+          "answer": "要不要再挨近一点拍？",
+          "answerPinyin": "Yào bu yào zài āijìn yìdiǎn pāi?",
+          "chunk": "挨近一点"
+        }
+      ]
+    },
+    {
+      "id": "chou",
+      "word": "瞅",
+      "pinyin": "chǒu",
+      "def": "口语里的“看”，语气更轻、更随意。",
+      "defPinyin": "kǒuyǔ lǐ de “kàn”, yǔqì gèng qīng, gèng suíyì.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "你找什么呢？",
+          "promptPinyin": "Nǐ zhǎo shénme ne?",
+          "answer": "我瞅瞅桌上有没落下钥匙。",
+          "answerPinyin": "Wǒ chǒuchou zhuōshang yǒu méi làxià yàoshi.",
+          "chunk": "瞅瞅"
+        },
+        {
+          "type": "reply",
+          "prompt": "他刚才一直在看你的电脑屏幕。",
+          "promptPinyin": "Tā gāngcái yìzhí zài kàn nǐ de diànnǎo píngmù.",
+          "answer": "对，不知道他瞅啥呢。",
+          "answerPinyin": "Duì, bù zhīdào tā chǒu shá ne.",
+          "chunk": "瞅啥呢"
+        },
+        {
+          "type": "ask",
+          "prompt": "新菜单贴在门口了。",
+          "promptPinyin": "Xīn càidān tiē zài ménkǒu le.",
+          "answer": "要不要过去瞅一眼？",
+          "answerPinyin": "Yào bu yào guòqù chǒu yì yǎn?",
+          "chunk": "瞅一眼"
+        }
+      ]
+    },
+    {
+      "id": "tan",
+      "word": "探",
+      "pinyin": "tàn",
+      "def": "把头或身体伸出去张望，或试着去打听、了解情况。",
+      "defPinyin": "bǎ tóu huò shēntǐ shēn chūqù zhāngwàng, huò shìzhe qù dǎting, liǎojiě qíngkuàng.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "谁在敲门？",
+          "promptPinyin": "Shéi zài qiāomén?",
+          "answer": "我探出头看了一眼，是送快递的。",
+          "answerPinyin": "Wǒ tàn chū tóu kàn le yì yǎn, shì sòng kuàidì de.",
+          "chunk": "探出头"
+        },
+        {
+          "type": "reply",
+          "prompt": "这只小鸟真机灵。",
+          "promptPinyin": "Zhè zhī xiǎoniǎo zhēn jīling.",
+          "answer": "是啊，刚从叶子缝里探出脑袋呢。",
+          "answerPinyin": "Shì a, gāng cóng yèzi fèng lǐ tàn chū nǎodai ne.",
+          "chunk": "探出"
+        },
+        {
+          "type": "ask",
+          "prompt": "下周聚餐到底定在哪儿了？",
+          "promptPinyin": "Xià zhōu jùcān dàodǐ dìng zài nǎr le?",
+          "answer": "要不我去群里探探口风？",
+          "answerPinyin": "Yào bu wǒ qù qún lǐ tàntan kǒufēng?",
+          "chunk": "探探"
+        }
+      ]
+    },
+    {
+      "id": "shenqishizu",
+      "word": "神气十足",
+      "pinyin": "shén qì shí zú",
+      "def": "显得很有精神、很得意或很威风的样子。",
+      "defPinyin": "xiǎnde hěn yǒu jīngshen, hěn déyì huò hěn wēifēng de yàngzi.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "你家猫今天怎么一直昂着头？",
+          "promptPinyin": "Nǐ jiā māo jīntiān zěnme yìzhí ángzhe tóu?",
+          "answer": "刚戴上新项圈，神气十足地在客厅巡逻呢。",
+          "answerPinyin": "Gāng dàishàng xīn xiàngquān, shénqì shízú de zài kètīng xúnluó ne.",
+          "chunk": "神气十足地"
+        },
+        {
+          "type": "reply",
+          "prompt": "小朋友第一次当值日生怎么样？",
+          "promptPinyin": "Xiǎopéngyou dì yī cì dāng zhírìshēng zěnmeyàng?",
+          "answer": "拿着小抹布神气十足，谁都不让碰。",
+          "answerPinyin": "Názhe xiǎo mābu shénqì shízú, shéi dōu bú ràng pèng.",
+          "chunk": "神气十足"
+        }
+      ]
+    },
+    {
+      "id": "budongshengse",
+      "word": "不动声色",
+      "pinyin": "bù dòng shēng sè",
+      "def": "心里有想法或情况有变化，但脸上和语气上都不露出来。",
+      "defPinyin": "xīnli yǒu xiǎngfǎ huò qíngkuàng yǒu biànhuà, dàn liǎnshang hé yǔqì shàng dōu bú lù chūlai.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "听到坏消息时他怎么一点反应都没有？",
+          "promptPinyin": "Tīngdào huài xiāoxi shí tā zěnme yìdiǎn fǎnyìng dōu méiyǒu?",
+          "answer": "他一向不动声色，散会后才跟我商量。",
+          "answerPinyin": "Tā yíxiàng bù dòng shēngsè, sànhuì hòu cái gēn wǒ shāngliang.",
+          "chunk": "不动声色"
+        },
+        {
+          "type": "reply",
+          "prompt": "惊喜派对准备好了，别露馅啊。",
+          "promptPinyin": "Jīngxǐ pàiduì zhǔnbèi hǎo le, bié lòuxiàn a.",
+          "answer": "放心，我能不动声色地撑到他进门。",
+          "answerPinyin": "Fàngxīn, wǒ néng bù dòng shēngsè de chēng dào tā jìnmén.",
+          "chunk": "不动声色地"
+        }
+      ]
+    },
+    {
+      "id": "suoxing",
+      "word": "索性",
+      "pinyin": "suǒ xìng",
+      "def": "干脆、直截了当，不再犹豫地按某个办法做。",
+      "defPinyin": "gāncuì, zhíjié liǎodàng, bú zài yóuyù de àn mǒuge bànfǎ zuò.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "外面还在下大雨，等一会儿再走吧？",
+          "promptPinyin": "Wàimiàn hái zài xià dàyǔ, děng yíhuìr zài zǒu ba?",
+          "answer": "看样子停不了，我索性打车回去了。",
+          "answerPinyin": "Kàn yàngzi tíng bù liǎo, wǒ suǒxìng dǎchē huíqù le.",
+          "chunk": "索性"
+        },
+        {
+          "type": "reply",
+          "prompt": "这道菜调料放错了怎么办？",
+          "promptPinyin": "Zhè dào cài tiáoliào fàng cuò le zěnme bàn?",
+          "answer": "索性重做一份，省得吃着别扭。",
+          "answerPinyin": "Suǒxìng chóngzuò yí fèn, shěngde chīzhe bièniu.",
+          "chunk": "索性重做"
+        },
+        {
+          "type": "ask",
+          "prompt": "改了三遍还是不满意。",
+          "promptPinyin": "Gǎi le sān biàn háishi bú mǎnyì.",
+          "answer": "要不索性推翻重来？",
+          "answerPinyin": "Yào bu suǒxìng tuīfān chónglái?",
+          "chunk": "索性"
+        }
+      ]
+    },
+    {
+      "id": "juebu",
+      "word": "决不",
+      "pinyin": "jué bù",
+      "def": "表示坚决否定，态度非常坚定，绝不会那样做。",
+      "defPinyin": "biǎoshì jiānjué fǒudìng, tàidu fēicháng jiāndìng, jué bú huì nàyàng zuò.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "明天又要加班了吗？",
+          "promptPinyin": "Míngtiān yòu yào jiābān le ma?",
+          "answer": "今天把收尾做好，周末决不加班。",
+          "answerPinyin": "Jīntiān bǎ shōuwěi zuòhǎo, zhōumò jué bù jiābān.",
+          "chunk": "决不"
+        },
+        {
+          "type": "reply",
+          "prompt": "这件衣服洗完会不会缩水？",
+          "promptPinyin": "Zhè jiàn yīfu xǐwán huì bu huì suōshuǐ?",
+          "answer": "老板说了，纯棉的但处理过，决不缩水。",
+          "answerPinyin": "Lǎobǎn shuō le, chúnmián de dàn chǔlǐguò, jué bù suōshuǐ.",
+          "chunk": "决不"
+        },
+        {
+          "type": "ask",
+          "prompt": "万一被问到秘密怎么办？",
+          "promptPinyin": "Wànyī bèi wèndào mìmì zěnme bàn?",
+          "answer": "放心，我决不会说出去的。",
+          "answerPinyin": "Fàngxīn, wǒ jué bú huì shuō chūqù de.",
+          "chunk": "决不会"
+        }
+      ]
+    },
+    {
+      "id": "juran",
+      "word": "居然",
+      "pinyin": "jū rán",
+      "def": "表示出乎意料、没想到会这样，意思跟书面语里的“竟”差不多。",
+      "defPinyin": "biǎoshì chūhū yìliào, méi xiǎngdào huì zhèyàng, yìsi gēn shūmiànyǔ lǐ de “jìng” chàbuduō.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "他昨天不是说不来了吗？",
+          "promptPinyin": "Tā zuótiān bú shì shuō bù lái le ma?",
+          "answer": "结果今天他居然第一个到！",
+          "answerPinyin": "Jiéguǒ jīntiān tā jūrán dì yī ge dào!",
+          "chunk": "居然"
+        },
+        {
+          "type": "reply",
+          "prompt": "这题这么难，你做了这么久还没放弃？",
+          "promptPinyin": "Zhè tí zhème nán, nǐ zuò le zhème jiǔ hái méi fàngqì?",
+          "answer": "不仅没放弃，我居然做出来了！",
+          "answerPinyin": "Bùjǐn méi fàngqì, wǒ jūrán zuò chūlai le!",
+          "chunk": "居然"
+        },
+        {
+          "type": "ask",
+          "prompt": "刚买的伞怎么又找不到了？",
+          "promptPinyin": "Gāng mǎi de sǎn zěnme yòu zhǎo bú dào le?",
+          "answer": "这么大一把伞居然都能弄丢？",
+          "answerPinyin": "Zhème dà yì bǎ sǎn jūrán dōu néng nòngdiū?",
+          "chunk": "居然"
+        }
+      ]
+    },
+    {
+      "id": "shengpa",
+      "word": "生怕",
+      "pinyin": "shēng pà",
+      "def": "非常担心某件不好的事情发生，心里一直很不踏实。",
+      "defPinyin": "fēicháng dānxīn mǒujiàn bù hǎo de shìqing fāshēng, xīnli yìzhí hěn bù tàshi.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "你怎么走路这么轻手轻脚的？",
+          "promptPinyin": "Nǐ zěnme zǒulù zhème qīngshǒu qīngjiǎo de?",
+          "answer": "宝宝刚睡着，我生怕把他吵醒。",
+          "answerPinyin": "Bǎobao gāng shuìzháo, wǒ shēngpà bǎ tā chǎoxǐng.",
+          "chunk": "生怕"
+        },
+        {
+          "type": "reply",
+          "prompt": "出门前你检查了三遍包。",
+          "promptPinyin": "Chūmén qián nǐ jiǎnchá le sān biàn bāo.",
+          "answer": "生怕落下证件耽误登机。",
+          "answerPinyin": "Shēngpà làxià zhèngjiàn dānwu dēngjī.",
+          "chunk": "生怕"
+        },
+        {
+          "type": "ask",
+          "prompt": "发消息的时候怎么犹豫那么久？",
+          "promptPinyin": "Fā xiāoxi de shíhou zěnme yóuyù nàme jiǔ?",
+          "answer": "你是不是生怕说错话啊？",
+          "answerPinyin": "Nǐ shì bu shì shēngpà shuō cuò huà a?",
+          "chunk": "生怕"
+        }
+      ]
+    },
+    {
+      "id": "faner",
+      "word": "反而",
+      "pinyin": "fǎn ér",
+      "def": "跟预想的相反，不但没那样，还出现相反的结果。",
+      "defPinyin": "gēn yùxiǎng de xiāngfǎn, búdàn méi nàyàng, hái chūxiàn xiāngfǎn de jiéguǒ.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "早睡早起后精神好多了吧？",
+          "promptPinyin": "Zǎoshuì zǎoqǐ hòu jīngshen hǎo duō le ba?",
+          "answer": "没，可能是还不习惯，这几天反而更困了。",
+          "answerPinyin": "Méi, kěnéng shì hái bù xíguàn, zhè jǐ tiān fǎn'ér gèng kùn le.",
+          "chunk": "反而"
+        },
+        {
+          "type": "reply",
+          "prompt": "降价了应该卖得更好吧？",
+          "promptPinyin": "Jiàngjià le yīnggāi mài de gèng hǎo ba?",
+          "answer": "奇怪，降价后买的人反而少了。",
+          "answerPinyin": "Qíguài, jiàngjià hòu mǎi de rén fǎn'ér shǎo le.",
+          "chunk": "反而"
+        },
+        {
+          "type": "ask",
+          "prompt": "你劝了他半天，他听进去了吗？",
+          "promptPinyin": "Nǐ quàn le tā bàntiān, tā tīng jìnqù le ma?",
+          "answer": "哪有，我一劝他反而更来劲了。",
+          "answerPinyin": "Nǎ yǒu, wǒ yí quàn tā fǎn'ér gèng láijìn le.",
+          "chunk": "反而"
+        }
+      ]
+    },
+    {
+      "id": "lian_dou",
+      "word": "连……也/都……",
+      "pinyin": "lián……yě/dōu……",
+      "def": "把最极端或最意外的例子拿出来强调，意思是“甚至连……”。",
+      "defPinyin": "bǎ zuì jíduān huò zuì yìwài de lìzi ná chūlai qiángdiào, yìsi shì “shènzhì lián……”.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "昨晚的台风大不大？",
+          "promptPinyin": "Zuówǎn de táifēng dà bu dà?",
+          "answer": "大极了，连楼下的广告牌都被吹歪了。",
+          "answerPinyin": "Dà jí le, lián lóuxià de guǎnggàopái dōu bèi chuīwāi le.",
+          "chunk": "连……都"
+        },
+        {
+          "type": "reply",
+          "prompt": "他最近是不是太忙了？",
+          "promptPinyin": "Tā zuìjìn shì bu shì tài máng le?",
+          "answer": "忙得连午饭都顾不上吃。",
+          "answerPinyin": "Máng de lián wǔfàn dōu gù bu shàng chī.",
+          "chunk": "连……都"
+        },
+        {
+          "type": "ask",
+          "prompt": "你怎么没带雨伞？",
+          "promptPinyin": "Nǐ zěnme méi dài yǔsǎn?",
+          "answer": "出门太急，连手机都差点忘了。",
+          "answerPinyin": "Chūmén tài jí, lián shǒujī dōu chàdiǎn wàng le.",
+          "chunk": "连……都"
+        }
+      ]
+    },
+    {
+      "id": "wangwang",
+      "word": "……，往往……",
+      "pinyin": "……, wǎng wǎng……",
+      "def": "用来总结规律，表示在某种情况下通常、经常会出现某种结果。",
+      "defPinyin": "yòng lái zǒngjié guīlǜ, biǎoshì zài mǒuzhǒng qíngkuàng xià tōngcháng, jīngcháng huì chūxiàn mǒuzhǒng jiéguǒ.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "为什么越着急越容易出错？",
+          "promptPinyin": "Wèishénme yuè zháojí yuè róngyì chūcuò?",
+          "answer": "因为一紧张，往往会漏掉最简单的细节。",
+          "answerPinyin": "Yīnwèi yì jǐnzhāng, wǎngwǎng huì lòudiào zuì jiǎndān de xìjié.",
+          "chunk": "往往"
+        },
+        {
+          "type": "reply",
+          "prompt": "打折的时候该不该多囤点？",
+          "promptPinyin": "Dǎzhé de shíhou gāi bu gāi duō tún diǎn?",
+          "answer": "冲动买回来的东西，往往最后都放过期了。",
+          "answerPinyin": "Chōngdòng mǎi huílái de dōngxi, wǎngwǎng zuìhòu dōu fàng guòqī le.",
+          "chunk": "往往"
+        },
+        {
+          "type": "ask",
+          "prompt": "你觉得选餐厅最重要的是什么？",
+          "promptPinyin": "Nǐ juéde xuǎn cāntīng zuì zhòngyào de shì shénme?",
+          "answer": "排队太长的店，往往味道不一定值那个时间。",
+          "answerPinyin": "Páiduì tài cháng de diàn, wǎngwǎng wèidào bù yídìng zhí nàge shíjiān.",
+          "chunk": "往往"
+        }
+      ]
+    },
+    {
+      "id": "yihuir_yihuir",
+      "word": "一会儿……，一会儿……",
+      "pinyin": "yí huìr……, yí huìr……",
+      "def": "表示在很短的时间内，状态或动作交替变化。",
+      "defPinyin": "biǎoshì zài hěn duǎn de shíjiān nèi, zhuàngtài huò dòngzuò jiāotì biànhuà.",
+      "drills": [
+        {
+          "type": "reply",
+          "prompt": "今天天气怎么这么怪？",
+          "promptPinyin": "Jīntiān tiānqì zěnme zhème guài?",
+          "answer": "是啊，一会儿出太阳，一会儿又下雨。",
+          "answerPinyin": "Shì a, yíhuìr chū tàiyáng, yíhuìr yòu xiàyǔ.",
+          "chunk": "一会儿……一会儿"
+        },
+        {
+          "type": "reply",
+          "prompt": "你家小朋友下午干嘛呢？",
+          "promptPinyin": "Nǐ jiā xiǎopéngyou xiàwǔ gànmá ne?",
+          "answer": "可折腾了，一会儿搭积木，一会儿又满屋跑。",
+          "answerPinyin": "Kě zhēteng le, yíhuìr dā jīmù, yíhuìr yòu mǎnwū pǎo.",
+          "chunk": "一会儿……一会儿"
+        },
+        {
+          "type": "ask",
+          "prompt": "你现在到底想去哪儿吃饭？",
+          "promptPinyin": "Nǐ xiànzài dàodǐ xiǎng qù nǎr chīfàn?",
+          "answer": "你怎么一会儿想吃面，一会儿又想吃火锅？",
+          "answerPinyin": "Nǐ zěnme yíhuìr xiǎng chī miàn, yíhuìr yòu xiǎng chī huǒguō?",
+          "chunk": "一会儿……一会儿"
+        }
+      ]
+    }
+  ]
+}
