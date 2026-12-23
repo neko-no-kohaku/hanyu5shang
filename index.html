@@ -282,7 +282,10 @@
     <section id="quizScreen" hidden>
       <header>
         <button id="backHome">返回</button>
-        <span class="muted" id="qCounter">1 / 7</span>
+        <div class="row" style="gap: 8px;">
+          <button id="undoBtn" disabled title="撤销上一题判定 (←)">← 撤销</button>
+          <span class="muted" id="qCounter">1 / 7</span>
+        </div>
       </header>
 
       <div class="progress"><i id="progBar" style="width: 0%;"></i></div>
@@ -385,6 +388,8 @@
     let recChunks = [];
     let activeRecKey = null;
     let currentAudio = null;
+    let lastUndo = null;
+    let reopenAnswerOnUndo = false;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -434,6 +439,7 @@
         state.lessons = [corpusManifest[0].id];
       }
       saveState();
+      await ensureLessonsLoaded(state.lessons).catch(() => {});
       renderHome();
     }
 
@@ -509,7 +515,10 @@
         return;
       }
 
+      // ⑤ startSession() 内で前セッションの Undo をリセット
       clearRecordings();
+      lastUndo = null;
+      reopenAnswerOnUndo = false;
       const pool = buildPool(kind);
       testRecords = [];
       knownCount = 0;
@@ -551,13 +560,15 @@
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = state.lessons.includes(lesson.id);
-        cb.onchange = () => {
+        // ④ renderHome() 内の cb.onchange
+        cb.onchange = async () => {
           if (cb.checked) {
             if (!state.lessons.includes(lesson.id)) state.lessons.push(lesson.id);
           } else {
             state.lessons = state.lessons.filter((id) => id !== lesson.id);
           }
           saveState();
+          await ensureLessonsLoaded(state.lessons).catch(() => {});
           updateHomeUI();
         };
         lbl.appendChild(cb);
@@ -565,6 +576,29 @@
         wrap.appendChild(lbl);
       });
       updateHomeUI();
+    }
+
+    function countDueSelected(kind = effectiveKind()) {
+      const T = today();
+      let due = 0;
+      for (const id of state.lessons) {
+        const lesson = loadedLessons.get(id);
+        if (!lesson) continue;
+        for (const entry of lesson.entries) {
+          if (kind === "def") {
+            const item = { id: `def:${lesson.id}:${entry.id}` };
+            const r = SRS[itemKey(item, "def")];
+            if (r && r.due <= T) due++;
+          } else {
+            (entry.drills || []).forEach((_, i) => {
+              const item = { id: `drill:${lesson.id}:${entry.id}:${i}` };
+              const r = SRS[itemKey(item, "drill")];
+              if (r && r.due <= T) due++;
+            });
+          }
+        }
+      }
+      return due;
     }
 
     function updateHomeUI() {
@@ -587,9 +621,9 @@
       $("optAuto").textContent = state.autoSpeak ? "自动读开" : "自动读关";
       $("startBtn").textContent = isTest ? `开始测验（${TEST_SIZE}题）` : `开始练习（${STUDY_SIZE}题）`;
       $("startBtn").disabled = state.lessons.length === 0 || corpusManifest.length === 0;
-
       const mastered = Object.values(SRS).filter((r) => r && r.reps >= 1).length;
-      $("statsText").textContent = `已掌握 ${mastered}`;
+      const dueSelected = countDueSelected(kind);
+      $("statsText").textContent = `已掌握 ${mastered} · 待复习 ${dueSelected}`;
     }
 
     function renderQuestion() {
@@ -662,8 +696,15 @@
         if (state.autoSpeak && w2d) speak(q.word);
         $("hintBox").hidden = true;
       }
+      $("undoBtn").disabled = !lastUndo;
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
+
+      if (reopenAnswerOnUndo) {
+        reopenAnswerOnUndo = false;
+        $("answerBox").hidden = false;
+        $("revealRow").hidden = true;
+      }
     }
 
     async function toggleRecording() {
@@ -716,8 +757,20 @@
     function applyGrade(known) {
       stopRecordingIfNeeded();
       const q = queue[idx];
+      if (!q) return;
+
+      const key = itemKey(q, q.kind);
+      const prevQueueLen = queue.length;
+      const prevIdx = idx;
 
       if (q.isTest) {
+        lastUndo = {
+          isTest: true,
+          prevIdx,
+          prevQueueLen,
+          prevKnownCount: knownCount,
+          prevTestLen: testRecords.length
+        };
         testRecords.push({ label: q.kind === "drill" ? q.answer : q.word, known });
         if (known) knownCount++;
         idx++;
@@ -725,9 +778,18 @@
         return;
       }
 
-      const key = itemKey(q, q.kind);
-      const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
+      const prevSrs = Object.prototype.hasOwnProperty.call(SRS, key) ? { ...SRS[key] } : null;
+      lastUndo = {
+        isTest: false,
+        key,
+        prevSrs,
+        prevQueueLen,
+        prevKnownCount: knownCount,
+        wasAgain: !known,
+        prevIdx
+      };
 
+      const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
       if (known) {
         const nextIv = prev.reps === 0 ? 1 : prev.reps === 1 ? 3 : Math.round(prev.iv * 2);
         SRS[key] = { reps: prev.reps + 1, iv: nextIv, due: today() + nextIv };
@@ -739,6 +801,36 @@
         idx++;
       }
       store.set("yk_srs", SRS);
+      renderQuestion();
+    }
+    function undoLast() {
+      if (!lastUndo) return;
+      stopRecordingIfNeeded();
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+
+      const u = lastUndo;
+      lastUndo = null;
+
+      if (u.isTest) {
+        testRecords.length = u.prevTestLen;
+        knownCount = u.prevKnownCount;
+        queue.length = u.prevQueueLen;
+        idx = u.prevIdx;
+        reopenAnswerOnUndo = true;
+        renderQuestion();
+        return;
+      }
+
+      if (u.prevSrs) SRS[u.key] = u.prevSrs;
+      else delete SRS[u.key];
+      store.set("yk_srs", SRS);
+
+      if (u.wasAgain) {
+        queue.length = u.prevQueueLen;
+      }
+      knownCount = u.prevKnownCount;
+      idx = u.prevIdx;
+      reopenAnswerOnUndo = true;
       renderQuestion();
     }
 
@@ -791,6 +883,14 @@
     };
     $("btnKnow").onclick = () => applyGrade(true);
     $("btnAgain").onclick = () => applyGrade(false);
+    $("undoBtn").onclick = undoLast;
+    document.addEventListener("keydown", (e) => {
+      if ($("quizScreen").hidden) return;
+      if (e.key === "ArrowLeft" && !$("undoBtn").disabled) {
+        e.preventDefault();
+        undoLast();
+      }
+    });
 
     $("endHome").onclick = () => { showScreen("homeScreen"); updateHomeUI(); };
     $("endAgain").onclick = startSession;
