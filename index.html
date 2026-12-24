@@ -58,6 +58,29 @@
       padding: 20px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
+    .help-box {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      font-size: 0.85rem;
+    }
+    .help-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--blue);
+      list-style: none;
+    }
+    .help-box summary::-webkit-details-marker { display: none; }
+    .help-box p { margin: 8px 0 0; line-height: 1.5; }
+    .help-box code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+    }
     .section { margin-bottom: 18px; }
     .label {
       display: block;
@@ -120,6 +143,12 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .speak-left {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+    }
     .progress {
       height: 6px;
       background: var(--line);
@@ -159,7 +188,7 @@
     }
     .answer-top {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: flex-start;
       gap: 10px;
     }
@@ -176,6 +205,7 @@
     .hint-box {
       display: inline-block;
       margin-top: 6px;
+      margin-bottom: 10px;
       padding: 5px 10px;
       border-radius: 8px;
       background: var(--bg);
@@ -196,6 +226,17 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+    .grade-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .grade-stack button {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
     }
     .grid2 {
       display: grid;
@@ -233,6 +274,13 @@
         <h1>语感快练</h1>
         <span class="muted" id="statsText"></span>
       </header>
+
+      <details class="help-box">
+        <summary>用法：先看题、再录音/听读 → 看答案 → 点「会了」或「再来一次」（←可撤回）</summary>
+        <p class="muted">
+          勾选课文后开始练习；到期复习会自动优先出现。点「再来一次」会重置并在本轮末尾再出；按 <code>←</code> 或「撤销」可撤回上一步。
+        </p>
+      </details>
 
       <div class="card">
         <div class="section">
@@ -291,13 +339,13 @@
       <div class="progress"><i id="progBar" style="width: 0%;"></i></div>
 
       <div class="card">
-        <div class="bar">
+        <div class="bar speak-left">
+          <button id="speakBtn">🔊 朗读</button>
           <div class="row" style="gap: 6px;">
             <span class="tag" id="qTag"></span>
             <span class="tag review" id="reviewTag" hidden>复习</span>
             <span class="tag test" id="testTag" hidden>测验</span>
           </div>
-          <button id="speakBtn">🔊 朗读</button>
         </div>
 
         <div class="zh-main" id="frontZh"></div>
@@ -310,12 +358,12 @@
         </div>
 
         <div class="answer" id="answerBox" hidden>
-          <div class="answer-top">
+          <div class="answer-top speak-left">
+            <button id="speakAnsBtn">🔊 读答案</button>
             <div style="flex: 1; min-width: 0;">
               <div class="zh-main" id="backZh"></div>
               <div class="py" id="backPy"></div>
             </div>
-            <button id="speakAnsBtn">🔊 读答案</button>
           </div>
           <div class="chunk-pill" id="chunkPill" hidden></div>
 
@@ -324,9 +372,9 @@
             <span class="muted" id="recHint">已保存本轮录音</span>
           </div>
 
-          <div class="grid2">
-            <button class="again" id="btnAgain">再来一次</button>
+          <div class="grade-stack">
             <button class="ok" id="btnKnow">会了</button>
+            <button class="again" id="btnAgain">再来一次</button>
           </div>
         </div>
 
@@ -515,7 +563,6 @@
         return;
       }
 
-      // ⑤ startSession() 内で前セッションの Undo をリセット
       clearRecordings();
       lastUndo = null;
       reopenAnswerOnUndo = false;
@@ -560,7 +607,6 @@
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = state.lessons.includes(lesson.id);
-        // ④ renderHome() 内の cb.onchange
         cb.onchange = async () => {
           if (cb.checked) {
             if (!state.lessons.includes(lesson.id)) state.lessons.push(lesson.id);
@@ -621,6 +667,7 @@
       $("optAuto").textContent = state.autoSpeak ? "自动读开" : "自动读关";
       $("startBtn").textContent = isTest ? `开始测验（${TEST_SIZE}题）` : `开始练习（${STUDY_SIZE}题）`;
       $("startBtn").disabled = state.lessons.length === 0 || corpusManifest.length === 0;
+
       const mastered = Object.values(SRS).filter((r) => r && r.reps >= 1).length;
       const dueSelected = countDueSelected(kind);
       $("statsText").textContent = `已掌握 ${mastered} · 待复习 ${dueSelected}`;
@@ -696,6 +743,7 @@
         if (state.autoSpeak && w2d) speak(q.word);
         $("hintBox").hidden = true;
       }
+
       $("undoBtn").disabled = !lastUndo;
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playbackBox").hidden = !hasRec;
@@ -803,6 +851,7 @@
       store.set("yk_srs", SRS);
       renderQuestion();
     }
+
     function undoLast() {
       if (!lastUndo) return;
       stopRecordingIfNeeded();
@@ -883,6 +932,7 @@
     };
     $("btnKnow").onclick = () => applyGrade(true);
     $("btnAgain").onclick = () => applyGrade(false);
+
     $("undoBtn").onclick = undoLast;
     document.addEventListener("keydown", (e) => {
       if ($("quizScreen").hidden) return;
