@@ -424,12 +424,23 @@
     const DAY_MS = 86400000;
     const today = () => Math.floor(Date.now() / DAY_MS);
 
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
     const store = {
       get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
     };
 
     let SRS = store.get("yk_srs", {});
+    let dailyDelta = store.get("yk_daily_delta", { date: todayKey(), keys: [], offset: {} });
+    if (dailyDelta.date !== todayKey()) {
+      dailyDelta = { date: todayKey(), keys: [], offset: {} };
+      store.set("yk_daily_delta", dailyDelta);
+    }
+
     let state = {
       lessons: store.get("yk_lessons", ["bailu"]),
       mode: store.get("yk_mode", "drill"),
@@ -466,6 +477,10 @@
       store.set("yk_pinyin", state.pinyin);
       store.set("yk_auto", state.autoSpeak);
       store.set("yk_hint", state.hint);
+    }
+
+    function saveDailyDelta() {
+      store.set("yk_daily_delta", dailyDelta);
     }
 
     function effectiveKind() {
@@ -662,6 +677,19 @@
       return { done, total };
     }
 
+    function getLessonDelta(lessonId, kind) {
+      const prefix = `${kind}:${kind}:${lessonId}:`;
+      const added = dailyDelta.keys.filter((k) => k.startsWith(prefix)).length;
+      const off = (dailyDelta.offset && dailyDelta.offset[`${kind}:${lessonId}`]) || 0;
+      return added + off;
+    }
+
+    function formatDelta(n) {
+      if (n > 0) return `（今天+${n}）`;
+      if (n < 0) return `（今天${n}）`;
+      return "";
+    }
+
     function buildShareText() {
       const d = new Date();
       const header = `✏️今日学习成果 ${d.getMonth() + 1}/${d.getDate()}`;
@@ -671,9 +699,15 @@
         if (!lesson) continue;
         const drill = lessonKindProgress(id, "drill");
         const def = lessonKindProgress(id, "def");
+        const dDelta = getLessonDelta(id, "drill");
+        const wDelta = getLessonDelta(id, "def");
         const parts = [];
-        if (drill.done > 0) parts.push(`会话 已学 ${drill.done}/${drill.total}个表达`);
-        if (def.done > 0) parts.push(`词卡 已学 ${def.done}/${def.total}个词`);
+        if (drill.done > 0 || dDelta !== 0) {
+          parts.push(`会话 已学 ${drill.done}/${drill.total}个表达${formatDelta(dDelta)}`);
+        }
+        if (def.done > 0 || wDelta !== 0) {
+          parts.push(`词卡 已学 ${def.done}/${def.total}个词${formatDelta(wDelta)}`);
+        }
         if (parts.length) lines.push(`${lesson.title}：${parts.join("・")}`);
       }
       return `${header}\n${lines.join("\n")}\n🌱每天进步一点点🌱`;
@@ -718,12 +752,12 @@
 
       list.innerHTML = items.join("");
       card.hidden = false;
-      const hasAnyStudied = state.lessons.some((id) => {
+      const hasAnyActivity = state.lessons.some((id) => {
         const drill = lessonKindProgress(id, "drill");
         const def = lessonKindProgress(id, "def");
-        return drill.done > 0 || def.done > 0;
+        return drill.done > 0 || def.done > 0 || getLessonDelta(id, "drill") !== 0 || getLessonDelta(id, "def") !== 0;
       });
-      $("shareBtn").disabled = !hasAnyStudied;
+      $("shareBtn").disabled = !hasAnyActivity;
     }
 
     function updateHomeUI() {
@@ -905,11 +939,17 @@
       const prevRetryCount = q.retryCount || 0;
       const prevKnownCount = knownCount;
       let requeued = false;
+      let addedDeltaKey = false;
 
       const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
       if (known) {
         const nextIv = prev.reps === 0 ? 1 : prev.reps === 1 ? 3 : Math.round(prev.iv * 2);
         SRS[key] = { reps: prev.reps + 1, iv: nextIv, due: today() + nextIv };
+        if (prev.reps === 0 && !dailyDelta.keys.includes(key)) {
+          dailyDelta.keys.push(key);
+          addedDeltaKey = true;
+          saveDailyDelta();
+        }
         knownCount++;
         idx++;
       } else {
@@ -929,7 +969,8 @@
         requeued,
         prevIdx,
         targetItem: q,
-        prevRetryCount
+        prevRetryCount,
+        addedDeltaKey
       };
 
       store.set("yk_srs", SRS);
@@ -947,6 +988,11 @@
       if (u.prevSrs) SRS[u.key] = u.prevSrs;
       else delete SRS[u.key];
       store.set("yk_srs", SRS);
+
+      if (u.addedDeltaKey) {
+        dailyDelta.keys = dailyDelta.keys.filter((k) => k !== u.key);
+        saveDailyDelta();
+      }
 
       if (u.targetItem) {
         u.targetItem.retryCount = u.prevRetryCount;
@@ -972,6 +1018,21 @@
     $("optAuto").onclick = () => { state.autoSpeak = !state.autoSpeak; saveState(); updateHomeUI(); };
     $("resetBtn").onclick = () => {
       if (!confirm("确定清空学习记录？")) return;
+      if (dailyDelta.date !== todayKey()) {
+        dailyDelta = { date: todayKey(), keys: [], offset: {} };
+      }
+      if (!dailyDelta.offset) dailyDelta.offset = {};
+      for (const k of dailyDelta.keys) {
+        const parts = k.split(":");
+        const kind = parts[0];
+        const lessonId = parts[2];
+        if (kind && lessonId) {
+          const mapKey = `${kind}:${lessonId}`;
+          dailyDelta.offset[mapKey] = (dailyDelta.offset[mapKey] || 0) - 1;
+        }
+      }
+      dailyDelta.keys = [];
+      saveDailyDelta();
       SRS = {};
       localStorage.removeItem("yk_srs");
       updateHomeUI();
