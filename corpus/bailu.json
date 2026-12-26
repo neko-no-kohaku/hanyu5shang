@@ -45,7 +45,8 @@
       "drills": [
         { "type": "reply", "prompt": "终于搬完家收拾好了吧？", "promptPinyin": "Zhōngyú bān wán jiā shōushi hǎo le ba?", "answer": "嗯，今晚终于能睡个安稳觉了。", "answerPinyin": "ńg, jīnwǎn zhōngyú néng shuì ge ānwěn jiào le.", "chunk": "睡个安稳觉" },
         { "type": "reply", "prompt": "换到新工作后感觉怎么样？", "promptPinyin": "Huàn dào xīn gōngzuò hòu gǎnjué zěnmeyàng?", "answer": "收入稳定下来了，生活比以前安稳多了。", "answerPinyin": "Shōurù wěndìng xiàlái le, shēnghuó bǐ yǐqián ānwěn duō le.", "chunk": "安稳多了" },
-        { "type": "ask", "prompt": "这周的任务是不是提前做完了？", "promptPinyin": "Zhè zhōu de rènwu shì bu shì tíqián zuò wán le?", "answer": "对呀，你这个周末总算能安心地休息了吧？", "answerPinyin": "Duì ya, nǐ zhège zhōumò zǒngsuàn néng ānxīn de xiūxi le ba?", "chunk": "安心地休息" }
+        { "type": "ask", "prompt": "我打算辞职去创业。", "promptPinyin": "Wǒ dǎsuàn cízhí qù chuàngyè.", "answer": "放弃这么安稳的工作，你真的想好了吗？", "answerPinyin": "Fàngqì zhème ānwěn de gōngzuò, nǐ zhēn de xiǎng hǎo le ma?", "chunk": "安稳的工作"
+}
       ]
     },
     {
