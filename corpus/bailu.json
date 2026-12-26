@@ -8,7 +8,7 @@
       "defPinyin": "dàtǐ shàng dōu hěn hǎo, zhǐshì hái yǒu yìdiǎn xiǎo quēdiǎn, ràng rén juéde yǒudiǎn kěxī.",
       "drills": [
         { "type": "reply", "prompt": "你觉得刚才那家咖啡馆怎么样？", "promptPinyin": "Nǐ juéde gāngcái nà jiā kāfēiguǎn zěnmeyàng?", "answer": "环境挺好的，美中不足的是没有插座。", "answerPinyin": "Huánjìng tǐng hǎo de, měi zhōng bù zú de shì méiyǒu chāzuò.", "chunk": "美中不足的是" },
-        { "type": "reply", "prompt": "他今天的演讲表现得怎么样？", "promptPinyin": "Tā jīntiān de yǎnjiǎng biǎoxiàn de zěnmeyàng?", "answer": "逻辑很清楚，就是超时了两分钟，有点美中不足。", "answerPinyin": "Luóji hěn qīngchu, jiùshì chāoshí le liǎng fēnzhōng, yǒudiǎn měi zhōng bù zú.", "chunk": "美中不足" },
+        { "type": "reply", "prompt": "他今天的演讲怎么样？", "promptPinyin": "Tā jīntiān de yǎnjiǎng zěnmeyàng?", "answer": "逻辑很清楚，就是超时了两分钟，有点美中不足。", "answerPinyin": "Luóji hěn qīngchu, jiùshì chāoshí le liǎng fēnzhōng, yǒudiǎn měi zhōng bù zú.", "chunk": "美中不足" },
         { "type": "ask", "prompt": "我觉得这次旅行挺完美的，酒店、风景、吃的都满意。", "promptPinyin": "Wǒ juéde zhè cì lǚxíng tǐng wánměi de, jiǔdiàn, fēngjǐng, chī de dōu mǎnyì.", "answer": "真的吗？就没有一点美中不足的地方吗？", "answerPinyin": "Zhēn de ma? Jiù méiyǒu yìdiǎn měi zhōng bù zú de dìfang ma?", "chunk": "美中不足的地方" }
       ]
     },
@@ -19,7 +19,7 @@
       "def": "说话、写文章或者做事不够自然，有点死板，听起来让人觉得别扭。",
       "defPinyin": "shuōhuà, xiě wénzhāng huòzhě zuòshì bú gòu zìrán, yǒudiǎn sǐbǎn, tīng qǐlái ràng rén juéde bièniu.",
       "drills": [
-        { "type": "reply", "prompt": "这个翻译是不是有点怪？", "promptPinyin": "Zhège fānyì shì bu shì yǒudiǎn guài?", "answer": "嗯，听起来有点生硬。", "answerPinyin": "Ńg, tīng qǐlái yǒudiǎn shēngyìng.", "chunk": "有点生硬" },
+        { "type": "reply", "prompt": "这个翻译是不是有点怪？", "promptPinyin": "Zhège fānyì shì bu shì yǒudiǎn guài?", "answer": "嗯，听起来有点生硬。", "answerPinyin": "ńg, tīng qǐlái yǒudiǎn shēngyìng.", "chunk": "有点生硬" },
         { "type": "reply", "prompt": "这句话语法没错啊，怎么听着别扭？", "promptPinyin": "Zhè jù huà yǔfǎ méi cuò a, zěnme tīngzhe bièniu?", "answer": "语法没问题，但在日常聊天里用得太生硬了。", "answerPinyin": "Yǔfǎ méi wèntí, dàn zài rìcháng liáotiān lǐ yòng de tài shēngyìng le.", "chunk": "太生硬了" },
         { "type": "ask", "prompt": "我刚写的这封邮件，你帮我看看。", "promptPinyin": "Wǒ gāng xiě de zhè fēng yóujiàn, nǐ bāng wǒ kànkan.", "answer": "这句话是不是有点生硬？要不要改得客气一点？", "answerPinyin": "Zhè jù huà shì bu shì yǒudiǎn shēngyìng? Yào bu yào gǎi de kèqi yìdiǎn?", "chunk": "是不是有点生硬" }
       ]
@@ -31,8 +31,8 @@
       "def": "跟平时很不一样，有点奇怪或者特别，让人觉得不太正常。",
       "defPinyin": "gēn píngshí hěn bù yíyàng, yǒudiǎn qíguài huòzhě tèbié, ràng rén juéde bú tài zhèngcháng.",
       "drills": [
-        { "type": "reply", "prompt": "今天早上地铁人好少啊。", "promptPinyin": "Jīntiān zǎoshang dìtiě rén hǎo shǎo a.", "answer": "是啊，今天空得有点不寻常。", "answerPinyin": "Shì a, jīntiān kōng de yǒudiǎn bù xúncháng.", "chunk": "有点不寻常" },
-        { "type": "reply", "prompt": "他怎么一整天都没回消息？", "promptPinyin": "Tā zěnme yìzhěngtiān dōu méi huí xiāoxi?", "answer": "他平时回得很快，今天这样确实很不寻常。", "answerPinyin": "Tā píngshí huí de hěn kuài, jīntiān zhèyàng quèshí hěn bù xúncháng.", "chunk": "很不寻常" },
+        { "type": "reply", "prompt": "今天早上地铁人好少啊。", "promptPinyin": "Jīntiān zǎoshang dìtiě rén hǎo shǎo a.", "answer": "是啊，今天地铁空得有点不寻常。", "answerPinyin": "Shì a, jīntiān dìtiě kōng de yǒudiǎn bù xúncháng.", "chunk": "有点不寻常" },
+        { "type": "reply", "prompt": "他怎么一整天都没回消息？", "promptPinyin": "Tā zěnme yì zhěngtiān dōu méi huí xiāoxi?", "answer": "他平时回得很快，今天这样确实很不寻常。", "answerPinyin": "Tā píngshí huí de hěn kuài, jīntiān zhèyàng quèshí hěn bù xúncháng.", "chunk": "很不寻常" },
         { "type": "ask", "prompt": "今天公司楼下停了好多辆车。", "promptPinyin": "Jīntiān gōngsī lóuxià tíng le hǎo duō liàng chē.", "answer": "平时哪有这么多车啊，是不是发生什么不寻常的事了？", "answerPinyin": "Píngshí nǎ yǒu zhème duō chē a, shì bu shì fāshēng shénme bù xúncháng de shì le?", "chunk": "不寻常的事" }
       ]
     },
@@ -43,9 +43,9 @@
       "def": "心里踏实，没有担心和烦躁，生活、状态或者睡眠很平静。",
       "defPinyin": "xīnli tàshi, méiyǒu dānxīn hé fánzào, shēnghuó, zhuàngtài huòzhě shuìmián hěn píngjìng.",
       "drills": [
-        { "type": "reply", "prompt": "终于搬完家收拾好了吧？", "promptPinyin": "Zhōngyú bān wán jiā shōushi hǎo le ba?", "answer": "嗯，今晚终于能睡个安稳觉了。", "answerPinyin": "Ńg, jīnwǎn zhōngyú néng shuì ge ānwěn jiào le.", "chunk": "睡个安稳觉" },
+        { "type": "reply", "prompt": "终于搬完家收拾好了吧？", "promptPinyin": "Zhōngyú bān wán jiā shōushi hǎo le ba?", "answer": "嗯，今晚终于能睡个安稳觉了。", "answerPinyin": "ńg, jīnwǎn zhōngyú néng shuì ge ānwěn jiào le.", "chunk": "睡个安稳觉" },
         { "type": "reply", "prompt": "换到新工作后感觉怎么样？", "promptPinyin": "Huàn dào xīn gōngzuò hòu gǎnjué zěnmeyàng?", "answer": "收入稳定下来了，生活比以前安稳多了。", "answerPinyin": "Shōurù wěndìng xiàlái le, shēnghuó bǐ yǐqián ānwěn duō le.", "chunk": "安稳多了" },
-        { "type": "ask", "prompt": "这周的任务是不是提前做完了？", "promptPinyin": "Zhè zhōu de rènwu shì bu shì tíqián zuò wán le?", "answer": "对呀，你这个周末总算能安稳地休息了吧？", "answerPinyin": "Duì ya, nǐ zhège zhōumò zǒngsuàn néng ānwěn de xiūxi le ba?", "chunk": "安稳地休息" }
+        { "type": "ask", "prompt": "这周的任务是不是提前做完了？", "promptPinyin": "Zhè zhōu de rènwu shì bu shì tíqián zuò wán le?", "answer": "对呀，你这个周末总算能安心地休息了吧？", "answerPinyin": "Duì ya, nǐ zhège zhōumò zǒngsuàn néng ānxīn de xiūxi le ba?", "chunk": "安心地休息" }
       ]
     },
     {
@@ -67,10 +67,10 @@
       "def": "天气、时间或者条件刚好合适，很适合做某件事，听起来比较正式。",
       "defPinyin": "tiānqì, shíjiān huòzhě tiáojiàn gānghǎo héshì, hěn shìhé zuò mǒujiàn shì, tīng qǐlái bǐjiào zhèngshì.",
       "drills": [
-      { "type": "reply", "prompt": "今天天气不错，要不要去公园走走？", "promptPinyin": "Jīntiān tiānqì búcuò, yào bu yào qù gōngyuán zǒuzou?", "answer": "好啊，今天气温很适宜户外活动。", "answerPinyin": "Hǎo a, jīntiān qìwēn hěn shìyí hùwài huódòng.", "chunk": "很适宜" },
-      { "type": "reply", "prompt": "睡前泡澡水越热越舒服吧？", "promptPinyin": "Shuìqián pàozǎo shuǐ yuè rè yuè shūfu ba?", "answer": "水太热反而容易精神，温热一点最适宜。", "answerPinyin": "Shuǐ tài rè fǎn'ér róngyì jīngshen, wēnrè yìdiǎn zuì shìyí.", "chunk": "最适宜" },
-      { "type": "ask", "prompt": "下周末我想带大家去郊外徒步。", "promptPinyin": "Xià zhōumò wǒ xiǎng dài dàjiā qù jiāowài túbù.", "answer": "最近老下雨，这个季节去山里适宜吗？", "answerPinyin": "Zuìjìn lǎo xiàyǔ, zhège jìjié qù shānlǐ shìyí ma?", "chunk": "适宜吗" }
-    ] 
+        { "type": "reply", "prompt": "今天天气不错，要不要去公园走走？", "promptPinyin": "Jīntiān tiānqì búcuò, yào bu yào qù gōngyuán zǒuzou?", "answer": "好啊，今天气温很适宜户外活动。", "answerPinyin": "Hǎo a, jīntiān qìwēn hěn shìyí hùwài huódòng.", "chunk": "很适宜" },
+        { "type": "reply", "prompt": "睡前泡澡水越热越舒服吧？", "promptPinyin": "Shuìqián pàozǎo shuǐ yuè rè yuè shūfu ba?", "answer": "水太热反而容易提神，温热一点最适宜。", "answerPinyin": "Shuǐ tài rè fǎn'ér róngyì tíshén, wēnrè yìdiǎn zuì shìyí.", "chunk": "最适宜" },
+        { "type": "ask", "prompt": "下周末我想带大家去郊外徒步。", "promptPinyin": "Xià zhōumò wǒ xiǎng dài dàjiā qù jiāowài túbù.", "answer": "最近老下雨，这个季节适宜去山里吗？", "answerPinyin": "Zuìjìn lǎo xiàyǔ, zhège jìjié shìyí qù shānlǐ ma?", "chunk": "适宜" }
+      ]
     },
     {
       "id": "peihe",
@@ -79,10 +79,10 @@
       "def": "两个人、几个部分或功能互相帮助、互相协作，让整体效果更好。",
       "defPinyin": "liǎng ge rén, jǐ ge bùfen huò gōngnéng hùxiāng bāngzhù, hùxiāng xiézuò, ràng zhěngtǐ xiàoguǒ gèng hǎo.",
       "drills": [
-      { "type": "reply", "prompt": "你们俩今天演讲挺默契的啊。", "promptPinyin": "Nǐmen liǎ jīntiān yǎnjiǎng tǐng mòqì de a.", "answer": "谢谢，我也觉得我们配合得不错。", "answerPinyin": "Xièxie, wǒ yě juéde wǒmen pèihé de búcuò.", "chunk": "配合得不错" },
-      { "type": "reply", "prompt": "这两个功能放一起用效果怎么样？", "promptPinyin": "Zhè liǎng ge gōngnéng fàng yìqǐ yòng xiàoguǒ zěnmeyàng?", "answer": "配合起来用，效率高多了。", "answerPinyin": "Pèihé qǐlái yòng, xiàolǜ gāo duō le.", "chunk": "配合起来用" },
-      { "type": "ask", "prompt": "下周的活动准备工作挺多的。", "promptPinyin": "Xià zhōu de huódòng zhǔnbèi gōngzuò tǐng duō de.", "answer": "有没有需要我配合的地方？", "answerPinyin": "Yǒu méiyǒu xūyào wǒ pèihé de dìfang?", "chunk": "需要我配合的地方" }
-    ]
+        { "type": "reply", "prompt": "你们俩今天演讲挺默契的啊。", "promptPinyin": "Nǐmen liǎ jīntiān yǎnjiǎng tǐng mòqì de a.", "answer": "谢谢，我也觉得我们配合得不错。", "answerPinyin": "Xièxie, wǒ yě juéde wǒmen pèihé de búcuò.", "chunk": "配合得不错" },
+        { "type": "reply", "prompt": "这两个功能放一起用效果怎么样？", "promptPinyin": "Zhè liǎng ge gōngnéng fàng yìqǐ yòng xiàoguǒ zěnmeyàng?", "answer": "配合起来用，效率高多了。", "answerPinyin": "Pèihé qǐlái yòng, xiàolǜ gāo duō le.", "chunk": "配合起来用" },
+        { "type": "ask", "prompt": "下周的活动准备工作挺多的。", "promptPinyin": "Xià zhōu de huódòng zhǔnbèi gōngzuò tǐng duō de.", "answer": "有没有需要我配合的地方？", "answerPinyin": "Yǒu méiyǒu xūyào wǒ pèihé de dìfang?", "chunk": "需要我配合的地方" }
+      ]
     },
     {
       "id": "xian",
@@ -105,7 +105,7 @@
       "drills": [
         { "type": "reply", "prompt": "今天爬山累不累？", "promptPinyin": "Jīntiān páshān lèi bu lèi?", "answer": "实在太累了，我腿都酸了。", "answerPinyin": "Shízài tài lèi le, wǒ tuǐ dōu suān le.", "chunk": "实在太" },
         { "type": "reply", "prompt": "你觉得这本小说怎么样？", "promptPinyin": "Nǐ juéde zhè běn xiǎoshuō zěnmeyàng?", "answer": "说实话，写得实在不错。", "answerPinyin": "Shuō shíhuà, xiě de shízài búcuò.", "chunk": "实在不错" },
-        { "type": "ask", "prompt": "今晚的聚餐我可能去不了了。", "promptPinyin": "Jīnwǎn de jùcān wǒ kěnéng qù bù liǎo le.", "answer": "怎么了？是实在抽不开身吗？", "answerPinyin": "Zěnme le? Shì shízài chōu bu kāi shēn ma?", "chunk": "实在" }
+        { "type": "ask", "prompt": "今晚的聚餐我可能去不了了。", "promptPinyin": "Jīnwǎn de jùcān wǒ kěnéng qù bù liǎo le.", "answer": "怎么了？实在抽不开身吗？", "answerPinyin": "Zěnme le? Shízài chōu bù kāi shēn ma?", "chunk": "实在" }
       ]
     },
     {
@@ -117,8 +117,8 @@
       "drills": [
         { "type": "reply", "prompt": "他怎么这么晚还在吃泡面？", "promptPinyin": "Tā zěnme zhème wǎn hái zài chī pàomiàn?", "answer": "半夜吃东西算是他最大的嗜好了。", "answerPinyin": "Bànyè chī dōngxi suàn shì tā zuì dà de shìhào le.", "chunk": "最大的嗜好" },
         { "type": "reply", "prompt": "你爸平时有什么特别的习惯？", "promptPinyin": "Nǐ bà píngshí yǒu shénme tèbié de xíguàn?", "answer": "他有喝浓茶的嗜好，一天不喝都不行。", "answerPinyin": "Tā yǒu hē nóngchá de shìhào, yìtiān bù hē dōu bù xíng.", "chunk": "的嗜好" },
-        { "type": "ask", "prompt": "我每天早上必须先来两杯冰咖啡。", "promptPinyin": "Wǒ měitiān zǎoshang bìxū xiān lái liǎng bēi bīng kāfēi.", "answer": "你这算不算一种小嗜好啊？", "answerPinyin": "Nǐ zhè suàn bu suàn yì zhǒng xiǎo shìhào a?", "chunk": "一种小嗜好" }
+        { "type": "ask", "prompt": "我每天早上必须先来两杯冰咖啡。", "promptPinyin": "Wǒ měitiān zǎoshang bìxū xiān lái liǎng bēi bīng kāfēi.", "answer": "你这算不算一种嗜好啊？", "answerPinyin": "Nǐ zhè suàn bu suàn yì zhǒng shìhào a?", "chunk": "一种嗜好" }
       ]
-    }  
+    }
   ]
 }
