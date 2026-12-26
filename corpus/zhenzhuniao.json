@@ -117,7 +117,7 @@
       "drills": [
         { "type": "reply", "prompt": "听到坏消息时他怎么一点反应都没有？", "promptPinyin": "Tīngdào huài xiāoxi shí tā zěnme yìdiǎn fǎnyìng dōu méiyǒu?", "answer": "他一向不动声色，散会后才跟我商量。", "answerPinyin": "Tā yíxiàng bù dòng shēngsè, sànhuì hòu cái gēn wǒ shāngliang.", "chunk": "不动声色" },
         { "type": "reply", "prompt": "惊喜派对准备好了，别露馅啊。", "promptPinyin": "Jīngxǐ pàiduì zhǔnbèi hǎo le, bié lòuxiàn a.", "answer": "放心，我能不动声色地等到他进门。", "answerPinyin": "Fàngxīn, wǒ néng bù dòng shēngsè de děng dào tā jìnmén.", "chunk": "不动声色地" },
-        { "type": "ask", "prompt": "刚才谈判时对方一直没表态。", "promptPinyin": "Gāngcái tánpàn shí duìfāng yìzhí méi biǎotài.", "answer": "你当时也能保持不动声色吗？", "answerPinyin": "Nǐ dāngshí yě néng bǎochí bù dòng shēngsè ma?", "chunk": "不动声色" }
+        { "type": "ask", "prompt": "刚才谈判时对方一直没表态。", "promptPinyin": "Gāngcái tánpàn shí duìfāng yìzhí méi biǎotài.", "answer": "你当时也能做到不动声色吗？", "answerPinyin": "Nǐ dāngshí yě néng zuòdào bù dòng shēngsè ma?",, "chunk": "不动声色" }
       ]
     },
     {
