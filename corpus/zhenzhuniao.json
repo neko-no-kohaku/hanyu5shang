@@ -69,7 +69,7 @@
       "drills": [
         { "type": "reply", "prompt": "那只流浪猫今天让你摸了吗？", "promptPinyin": "Nà zhī liúlàngmāo jīntiān ràng nǐ mō le ma?", "answer": "还没有，不过它已经肯主动挨近我了。", "answerPinyin": "Hái méiyǒu, búguò tā yǐjīng kěn zhǔdòng āijìn wǒ le.", "chunk": "挨近" },
         { "type": "reply", "prompt": "地铁人太多，站稳点。", "promptPinyin": "Dìtiě rén tài duō, zhànwěn diǎn.", "answer": "行，我往门边挨近一点。", "answerPinyin": "Xíng, wǒ wǎng ménbiān āijìn yìdiǎn.", "chunk": "挨近一点" },
-        { "type": "ask", "prompt": "照片里你们怎么站得这么远？", "promptPinyin": "Zhàopiàn lǐ nǐmen zěnme zhàn de zhème yuǎn?", "answer": "要不要再挨近一点拍？", "answerPinyin": "Yào bu yào zài āijìn yìdiǎn pāi?", "chunk": "挨近一点" }
+        { "type": "ask",  "prompt": "照片里你们怎么站得这么远？",  "promptPinyin": "Zhàopiàn lǐ nǐmen zěnme zhàn de zhème yuǎn?",  "answer": "要不要挨近一点再拍？",  "answerPinyin": "Yào bu yào āijìn yìdiǎn zài pāi?",  "chunk": "挨近一点" }
       ]
     },
     {
