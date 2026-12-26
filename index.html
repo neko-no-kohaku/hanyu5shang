@@ -239,6 +239,48 @@
       margin-top: 16px;
     }
     .summary-num { font-size: 2rem; font-weight: 700; color: var(--blue); }
+    .cur-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      text-align: left;
+      display: grid;
+      gap: 10px;
+    }
+    .cur-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.04em;
+    }
+    .cur-book { display: grid; gap: 4px; }
+    .cur-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .sbar {
+      height: 7px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .sbar > i {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+    }
+    .share-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
     .result-list {
       margin: 16px 0 0;
       padding: 0;
@@ -272,7 +314,7 @@
       <details class="help-box">
         <summary>用法：先看题、再录音/听读 → 看答案 → 点「会了」或「再来一次」（←可撤回）</summary>
         <p class="muted">
-          勾选课文后开始练习；到期复习会自动优先出现。点「再来一次」会重置并在本轮末尾再出；按 <code>←</code> 或「撤销」可撤回上一步。
+          勾选课文后开始练习；到期复习会自动优先出现。点「再来一次」会重置并在本轮末尾最多再出1次；按 <code>←</code> 或「撤销」可撤回上一步。
         </p>
       </details>
 
@@ -378,7 +420,19 @@
       <div class="card" style="text-align: center;">
         <div class="summary-num" id="endScore">0 / 7</div>
         <p class="muted" id="endSub"></p>
+
+        <div class="cur-box" id="progressBox" hidden>
+          <span class="cur-label">当前进度</span>
+          <div id="progressList" style="display: grid; gap: 10px;"></div>
+        </div>
+
         <ul class="result-list" id="resultList" hidden></ul>
+
+        <div class="share-row" id="shareRow" hidden>
+          <button id="shareBtn">分享今日学习</button>
+          <span class="muted" id="shareStatus" style="align-self: center;"></span>
+        </div>
+
         <div class="grid2">
           <button id="endHome">选课</button>
           <button class="primary" id="endAgain">再来一轮</button>
@@ -391,6 +445,7 @@
     const STUDY_SIZE = 7;
     const MAX_REVIEW = 3;
     const TEST_SIZE = 10;
+    const MAX_RETRY_IN_SESSION = 1; // 1セッション内の再出題は最大1回（計2回まで）
     const DAY_MS = 86400000;
     const today = () => Math.floor(Date.now() / DAY_MS);
 
@@ -417,6 +472,7 @@
     let idx = 0;
     let knownCount = 0;
     let testRecords = [];
+    let studiedItems = [];
     let recordings = new Map();
     let mediaRecorder = null;
     let recChunks = [];
@@ -554,6 +610,7 @@
       reopenAnswerOnUndo = false;
       const pool = buildPool(kind);
       testRecords = [];
+      studiedItems = [];
       knownCount = 0;
       idx = 0;
 
@@ -568,8 +625,8 @@
         const dueIds = new Set(due.map((q) => q.id));
         const rest = shuffle(pool.filter((q) => !dueIds.has(q.id)));
         queue = [
-          ...due.map((q) => ({ ...q, isReview: true, isTest: false })),
-          ...rest.slice(0, Math.max(0, STUDY_SIZE - due.length)).map((q) => ({ ...q, isReview: false, isTest: false }))
+          ...due.map((q) => ({ ...q, isReview: true, isTest: false, retryCount: 0 })),
+          ...rest.slice(0, Math.max(0, STUDY_SIZE - due.length)).map((q) => ({ ...q, isReview: false, isTest: false, retryCount: 0 }))
         ];
         queue = shuffle(queue);
       }
@@ -659,6 +716,33 @@
       $("statsText").textContent = `已掌握 ${mastered} · 待复习 ${dueSelected}`;
     }
 
+    function lessonProgress(lessonId, kind) {
+      const lesson = loadedLessons.get(lessonId);
+      if (!lesson) return { title: lessonId, done: 0, total: 0 };
+      let total = 0, done = 0;
+      for (const entry of lesson.entries) {
+        if (kind === "def") {
+          total++;
+          const r = SRS[`def:def:${lesson.id}:${entry.id}`];
+          if (r && r.reps >= 1) done++;
+        } else {
+          (entry.drills || []).forEach((_, i) => {
+            total++;
+            const r = SRS[`drill:drill:${lesson.id}:${entry.id}:${i}`];
+            if (r && r.reps >= 1) done++;
+          });
+        }
+      }
+      return { title: lesson.title, done, total };
+    }
+
+    function buildShareText() {
+      const d = new Date();
+      const modeName = state.mode === "def" ? "中中词卡" : "会话训练";
+      const lines = studiedItems.map((it) => `・${it.label}`);
+      return `语感快练（${d.getMonth() + 1}/${d.getDate()}・${modeName}）\n${lines.join("\n")}`;
+    }
+
     function renderQuestion() {
       stopRecordingIfNeeded();
       const q = queue[idx];
@@ -670,15 +754,39 @@
         $("endMeta").textContent = `${total}题`;
         $("endScore").textContent = `${knownCount} / ${total}`;
         const list = $("resultList");
+        const pBox = $("progressBox");
+        const pList = $("progressList");
+        const sRow = $("shareRow");
+        $("shareStatus").textContent = "";
+
         if (isTest) {
           $("endSub").textContent = "不计入复习记录";
+          pBox.hidden = true;
+          sRow.hidden = true;
           list.hidden = false;
           list.innerHTML = testRecords.map((r, i) =>
             `<li class="result-item"><span>${i + 1}. ${esc(r.label)}</span><span class="${r.known ? "badge-ok" : "badge-no"}">${r.known ? "会了" : "再来一次"}</span></li>`
           ).join("");
         } else {
           $("endSub").textContent = "已保存";
-          list.hidden = true;
+          pBox.hidden = false;
+          sRow.hidden = studiedItems.length === 0;
+          list.hidden = false;
+
+          const kind = effectiveKind();
+          const ids = [...new Set(studiedItems.map((it) => it.lessonId))];
+          pList.innerHTML = ids.map((id) => {
+            const p = lessonProgress(id, kind);
+            const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+            return `<div class="cur-book">
+              <div class="cur-head"><strong>${esc(p.title)}</strong><span class="muted">${p.done} / ${p.total}</span></div>
+              <div class="sbar"><i style="width:${pct}%"></i></div>
+            </div>`;
+          }).join("");
+
+          list.innerHTML = studiedItems.map((it, i) =>
+            `<li class="result-item"><span>${i + 1}. ${esc(it.label)}</span></li>`
+          ).join("");
         }
         return;
       }
@@ -815,15 +923,18 @@
       }
 
       const prevSrs = Object.prototype.hasOwnProperty.call(SRS, key) ? { ...SRS[key] } : null;
-      lastUndo = {
-        isTest: false,
-        key,
-        prevSrs,
-        prevQueueLen,
-        prevKnownCount: knownCount,
-        wasAgain: !known,
-        prevIdx
-      };
+      const prevRetryCount = q.retryCount || 0;
+      const prevStudiedLen = studiedItems.length;
+      const prevKnownCount = knownCount;
+      let requeued = false;
+
+      if (!studiedItems.some((it) => it.key === key)) {
+        studiedItems.push({
+          key,
+          label: q.kind === "drill" ? q.answer : q.word,
+          lessonId: q.id.split(":")[1]
+        });
+      }
 
       const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
       if (known) {
@@ -833,9 +944,26 @@
         idx++;
       } else {
         SRS[key] = { reps: 0, iv: 0, due: today() };
-        queue.push({ ...q, isReview: true });
+        if (prevRetryCount < MAX_RETRY_IN_SESSION) {
+          queue.push({ ...q, isReview: true, retryCount: prevRetryCount + 1 });
+          requeued = true;
+        }
         idx++;
       }
+
+      lastUndo = {
+        isTest: false,
+        key,
+        prevSrs,
+        prevQueueLen,
+        prevKnownCount,
+        requeued,
+        prevIdx,
+        targetItem: q,
+        prevRetryCount,
+        prevStudiedLen
+      };
+
       store.set("yk_srs", SRS);
       renderQuestion();
     }
@@ -862,9 +990,13 @@
       else delete SRS[u.key];
       store.set("yk_srs", SRS);
 
-      if (u.wasAgain) {
+      if (u.targetItem) {
+        u.targetItem.retryCount = u.prevRetryCount;
+      }
+      if (u.requeued) {
         queue.length = u.prevQueueLen;
       }
+      studiedItems.length = u.prevStudiedLen;
       knownCount = u.prevKnownCount;
       idx = u.prevIdx;
       reopenAnswerOnUndo = true;
@@ -930,6 +1062,23 @@
         undoLast();
       }
     });
+
+    $("shareBtn").onclick = async () => {
+      const text = buildShareText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ text });
+          $("shareStatus").textContent = "已打开分享";
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        $("shareStatus").textContent = "已复制，可粘贴到 LINE";
+      } catch {
+        $("shareStatus").textContent = "复制失败";
+      }
+    };
 
     $("endHome").onclick = () => { showScreen("homeScreen"); updateHomeUI(); };
     $("endAgain").onclick = startSession;
