@@ -58,29 +58,6 @@
       padding: 20px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .help-box {
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--card);
-      font-size: 0.85rem;
-    }
-    .help-box summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--blue);
-      list-style: none;
-    }
-    .help-box summary::-webkit-details-marker { display: none; }
-    .help-box p { margin: 8px 0 0; line-height: 1.5; }
-    .help-box code {
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      font-size: 0.82rem;
-    }
     .section { margin-bottom: 18px; }
     .label {
       display: block;
@@ -239,29 +216,36 @@
       margin-top: 16px;
     }
     .summary-num { font-size: 2rem; font-weight: 700; color: var(--blue); }
-    .cur-box {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--bg);
-      text-align: left;
-      display: grid;
-      gap: 10px;
+    .home-prog-card {
+      margin-bottom: 14px;
     }
     .cur-label {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--blue);
       letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      display: block;
     }
-    .cur-book { display: grid; gap: 4px; }
+    .cur-book { display: grid; gap: 6px; }
     .cur-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+    }
+    .prog-bars {
+      display: grid;
+      gap: 6px;
+    }
+    .prog-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
     .sbar {
       height: 7px;
@@ -278,7 +262,7 @@
       margin-top: 14px;
       display: flex;
       gap: 8px;
-      justify-content: center;
+      align-items: center;
       flex-wrap: wrap;
     }
     .result-list {
@@ -299,8 +283,6 @@
       border-radius: 10px;
       font-size: 0.92rem;
     }
-    .badge-ok { color: var(--ok); font-weight: 700; white-space: nowrap; }
-    .badge-no { color: var(--warn); font-weight: 700; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -308,15 +290,16 @@
     <section id="homeScreen">
       <header>
         <h1>语感快练</h1>
-        <span class="muted" id="statsText"></span>
       </header>
 
-      <details class="help-box">
-        <summary>用法：先看题、再录音/听读 → 看答案 → 点「会了」或「再来一次」（←可撤回）</summary>
-        <p class="muted">
-          勾选课文后开始练习；到期复习会自动优先出现。点「再来一次」会重置并在本轮末尾最多再出1次；按 <code>←</code> 或「撤销」可撤回上一步。
-        </p>
-      </details>
+      <div class="card home-prog-card" id="homeProgressCard" hidden>
+        <span class="cur-label">学习进度</span>
+        <div id="homeProgressList" style="display: grid; gap: 12px;"></div>
+        <div class="share-row">
+          <button id="shareBtn">分享今日学习成果</button>
+          <span class="muted" id="shareStatus"></span>
+        </div>
+      </div>
 
       <div class="card">
         <div class="section">
@@ -400,9 +383,13 @@
           <div class="py" id="backPy"></div>
           <div class="chunk-pill" id="chunkPill" hidden></div>
 
-          <div class="grade-stack">
+          <div class="grade-stack" id="studyGradeStack">
             <button class="ok" id="btnKnow">会了</button>
             <button class="again" id="btnAgain">再来一次</button>
+          </div>
+
+          <div class="grade-stack" id="testNextStack" hidden>
+            <button class="primary" id="btnNextTest">下一题</button>
           </div>
         </div>
 
@@ -420,19 +407,7 @@
       <div class="card" style="text-align: center;">
         <div class="summary-num" id="endScore">0 / 7</div>
         <p class="muted" id="endSub"></p>
-
-        <div class="cur-box" id="progressBox" hidden>
-          <span class="cur-label">当前进度</span>
-          <div id="progressList" style="display: grid; gap: 10px;"></div>
-        </div>
-
         <ul class="result-list" id="resultList" hidden></ul>
-
-        <div class="share-row" id="shareRow" hidden>
-          <button id="shareBtn">分享今日学习</button>
-          <span class="muted" id="shareStatus" style="align-self: center;"></span>
-        </div>
-
         <div class="grid2">
           <button id="endHome">选课</button>
           <button class="primary" id="endAgain">再来一轮</button>
@@ -444,8 +419,8 @@
   <script>
     const STUDY_SIZE = 7;
     const MAX_REVIEW = 3;
-    const TEST_SIZE = 10;
-    const MAX_RETRY_IN_SESSION = 1; // 1セッション内の再出題は最大1回（計2回まで）
+    const TEST_SIZE = 15;
+    const MAX_RETRY_IN_SESSION = 1;
     const DAY_MS = 86400000;
     const today = () => Math.floor(Date.now() / DAY_MS);
 
@@ -472,7 +447,6 @@
     let idx = 0;
     let knownCount = 0;
     let testRecords = [];
-    let studiedItems = [];
     let recordings = new Map();
     let mediaRecorder = null;
     let recChunks = [];
@@ -610,7 +584,6 @@
       reopenAnswerOnUndo = false;
       const pool = buildPool(kind);
       testRecords = [];
-      studiedItems = [];
       knownCount = 0;
       idx = 0;
 
@@ -631,6 +604,8 @@
         queue = shuffle(queue);
       }
 
+      $("studyGradeStack").hidden = isTest;
+      $("testNextStack").hidden = !isTest;
       showScreen("quizScreen");
       renderQuestion();
     }
@@ -667,27 +642,88 @@
       updateHomeUI();
     }
 
-    function countDueSelected(kind = effectiveKind()) {
-      const T = today();
-      let due = 0;
+    function lessonKindProgress(lessonId, kind) {
+      const lesson = loadedLessons.get(lessonId);
+      if (!lesson) return { done: 0, total: 0 };
+      let total = 0, done = 0;
+      for (const entry of lesson.entries) {
+        if (kind === "def") {
+          total++;
+          const r = SRS[`def:def:${lesson.id}:${entry.id}`];
+          if (r && r.reps >= 1) done++;
+        } else {
+          (entry.drills || []).forEach((_, i) => {
+            total++;
+            const r = SRS[`drill:drill:${lesson.id}:${entry.id}:${i}`];
+            if (r && r.reps >= 1) done++;
+          });
+        }
+      }
+      return { done, total };
+    }
+
+    function buildShareText() {
+      const d = new Date();
+      const header = `✏️今日学习成果 ${d.getMonth() + 1}/${d.getDate()}`;
+      const lines = [];
       for (const id of state.lessons) {
         const lesson = loadedLessons.get(id);
         if (!lesson) continue;
-        for (const entry of lesson.entries) {
-          if (kind === "def") {
-            const item = { id: `def:${lesson.id}:${entry.id}` };
-            const r = SRS[itemKey(item, "def")];
-            if (r && r.due <= T) due++;
-          } else {
-            (entry.drills || []).forEach((_, i) => {
-              const item = { id: `drill:${lesson.id}:${entry.id}:${i}` };
-              const r = SRS[itemKey(item, "drill")];
-              if (r && r.due <= T) due++;
-            });
-          }
-        }
+        const drill = lessonKindProgress(id, "drill");
+        const def = lessonKindProgress(id, "def");
+        const parts = [];
+        if (drill.done > 0) parts.push(`会话 已学 ${drill.done}/${drill.total}个表达`);
+        if (def.done > 0) parts.push(`词卡 已学 ${def.done}/${def.total}个词`);
+        if (parts.length) lines.push(`${lesson.title}：${parts.join("・")}`);
       }
-      return due;
+      return `${header}\n${lines.join("\n")}\n🌱每天进步一点点🌱`;
+    }
+
+    function renderHomeProgress() {
+      const card = $("homeProgressCard");
+      const list = $("homeProgressList");
+      if (state.mode === "test" || !state.lessons.length) {
+        card.hidden = true;
+        return;
+      }
+
+      const items = state.lessons.map((id) => {
+        const lesson = loadedLessons.get(id);
+        if (!lesson) return null;
+        const drill = lessonKindProgress(id, "drill");
+        const def = lessonKindProgress(id, "def");
+        const drillPct = drill.total ? Math.round((drill.done / drill.total) * 100) : 0;
+        const defPct = def.total ? Math.round((def.done / def.total) * 100) : 0;
+        return `<div class="cur-book">
+          <div class="cur-head"><strong>${esc(lesson.title)}</strong></div>
+          <div class="prog-bars">
+            <div class="prog-row">
+              <span>会话</span>
+              <div class="sbar"><i style="width:${drillPct}%"></i></div>
+              <span>${drill.done} / ${drill.total}</span>
+            </div>
+            <div class="prog-row">
+              <span>词卡</span>
+              <div class="sbar"><i style="width:${defPct}%"></i></div>
+              <span>${def.done} / ${def.total}</span>
+            </div>
+          </div>
+        </div>`;
+      }).filter(Boolean);
+
+      if (!items.length) {
+        card.hidden = true;
+        return;
+      }
+
+      list.innerHTML = items.join("");
+      card.hidden = false;
+      const hasAnyStudied = state.lessons.some((id) => {
+        const drill = lessonKindProgress(id, "drill");
+        const def = lessonKindProgress(id, "def");
+        return drill.done > 0 || def.done > 0;
+      });
+      $("shareBtn").disabled = !hasAnyStudied;
     }
 
     function updateHomeUI() {
@@ -710,37 +746,8 @@
       $("optAuto").textContent = state.autoSpeak ? "自动读开" : "自动读关";
       $("startBtn").textContent = isTest ? `开始测验（${TEST_SIZE}题）` : `开始练习（${STUDY_SIZE}题）`;
       $("startBtn").disabled = state.lessons.length === 0 || corpusManifest.length === 0;
-
-      const mastered = Object.values(SRS).filter((r) => r && r.reps >= 1).length;
-      const dueSelected = countDueSelected(kind);
-      $("statsText").textContent = `已掌握 ${mastered} · 待复习 ${dueSelected}`;
-    }
-
-    function lessonProgress(lessonId, kind) {
-      const lesson = loadedLessons.get(lessonId);
-      if (!lesson) return { title: lessonId, done: 0, total: 0 };
-      let total = 0, done = 0;
-      for (const entry of lesson.entries) {
-        if (kind === "def") {
-          total++;
-          const r = SRS[`def:def:${lesson.id}:${entry.id}`];
-          if (r && r.reps >= 1) done++;
-        } else {
-          (entry.drills || []).forEach((_, i) => {
-            total++;
-            const r = SRS[`drill:drill:${lesson.id}:${entry.id}:${i}`];
-            if (r && r.reps >= 1) done++;
-          });
-        }
-      }
-      return { title: lesson.title, done, total };
-    }
-
-    function buildShareText() {
-      const d = new Date();
-      const modeName = state.mode === "def" ? "中中词卡" : "会话训练";
-      const lines = studiedItems.map((it) => `・${it.label}`);
-      return `语感快练（${d.getMonth() + 1}/${d.getDate()}・${modeName}）\n${lines.join("\n")}`;
+      $("shareStatus").textContent = "";
+      renderHomeProgress();
     }
 
     function renderQuestion() {
@@ -748,45 +755,24 @@
       const q = queue[idx];
       if (!q) {
         const isTest = state.mode === "test";
-        const total = isTest ? testRecords.length : STUDY_SIZE;
         showScreen("endScreen");
-        $("endTitle").textContent = isTest ? "测验完成" : "本轮完成";
-        $("endMeta").textContent = `${total}题`;
-        $("endScore").textContent = `${knownCount} / ${total}`;
         const list = $("resultList");
-        const pBox = $("progressBox");
-        const pList = $("progressList");
-        const sRow = $("shareRow");
-        $("shareStatus").textContent = "";
-
         if (isTest) {
-          $("endSub").textContent = "不计入复习记录";
-          pBox.hidden = true;
-          sRow.hidden = true;
+          const total = testRecords.length;
+          $("endTitle").textContent = "测验完成";
+          $("endMeta").textContent = `${total}题`;
+          $("endScore").textContent = `${total}题完成`;
+          $("endSub").textContent = "不计入学习记录";
           list.hidden = false;
           list.innerHTML = testRecords.map((r, i) =>
-            `<li class="result-item"><span>${i + 1}. ${esc(r.label)}</span><span class="${r.known ? "badge-ok" : "badge-no"}">${r.known ? "会了" : "再来一次"}</span></li>`
+            `<li class="result-item"><span>${i + 1}. ${esc(r.label)}</span></li>`
           ).join("");
         } else {
+          $("endTitle").textContent = "本轮完成";
+          $("endMeta").textContent = `${STUDY_SIZE}题`;
+          $("endScore").textContent = `${knownCount} / ${STUDY_SIZE}`;
           $("endSub").textContent = "已保存";
-          pBox.hidden = false;
-          sRow.hidden = studiedItems.length === 0;
-          list.hidden = false;
-
-          const kind = effectiveKind();
-          const ids = [...new Set(studiedItems.map((it) => it.lessonId))];
-          pList.innerHTML = ids.map((id) => {
-            const p = lessonProgress(id, kind);
-            const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
-            return `<div class="cur-book">
-              <div class="cur-head"><strong>${esc(p.title)}</strong><span class="muted">${p.done} / ${p.total}</span></div>
-              <div class="sbar"><i style="width:${pct}%"></i></div>
-            </div>`;
-          }).join("");
-
-          list.innerHTML = studiedItems.map((it, i) =>
-            `<li class="result-item"><span>${i + 1}. ${esc(it.label)}</span></li>`
-          ).join("");
+          list.hidden = true;
         }
         return;
       }
@@ -838,7 +824,7 @@
         $("hintBox").hidden = true;
       }
 
-      $("undoBtn").disabled = !lastUndo;
+      $("undoBtn").disabled = q.isTest || !lastUndo;
       const hasRec = recordings.has(itemKey(q, q.kind));
       $("playRecBtn").hidden = !hasRec;
       $("speakAnsBtn").hidden = true;
@@ -898,43 +884,27 @@
       }
     }
 
-    function applyGrade(known) {
+    function nextTestQuestion() {
       stopRecordingIfNeeded();
       const q = queue[idx];
       if (!q) return;
+      testRecords.push({ label: q.kind === "drill" ? q.answer : q.word });
+      idx++;
+      renderQuestion();
+    }
+
+    function applyGrade(known) {
+      stopRecordingIfNeeded();
+      const q = queue[idx];
+      if (!q || q.isTest) return;
 
       const key = itemKey(q, q.kind);
       const prevQueueLen = queue.length;
       const prevIdx = idx;
-
-      if (q.isTest) {
-        lastUndo = {
-          isTest: true,
-          prevIdx,
-          prevQueueLen,
-          prevKnownCount: knownCount,
-          prevTestLen: testRecords.length
-        };
-        testRecords.push({ label: q.kind === "drill" ? q.answer : q.word, known });
-        if (known) knownCount++;
-        idx++;
-        renderQuestion();
-        return;
-      }
-
       const prevSrs = Object.prototype.hasOwnProperty.call(SRS, key) ? { ...SRS[key] } : null;
       const prevRetryCount = q.retryCount || 0;
-      const prevStudiedLen = studiedItems.length;
       const prevKnownCount = knownCount;
       let requeued = false;
-
-      if (!studiedItems.some((it) => it.key === key)) {
-        studiedItems.push({
-          key,
-          label: q.kind === "drill" ? q.answer : q.word,
-          lessonId: q.id.split(":")[1]
-        });
-      }
 
       const prev = SRS[key] || { reps: 0, iv: 0, due: today() };
       if (known) {
@@ -952,7 +922,6 @@
       }
 
       lastUndo = {
-        isTest: false,
         key,
         prevSrs,
         prevQueueLen,
@@ -960,8 +929,7 @@
         requeued,
         prevIdx,
         targetItem: q,
-        prevRetryCount,
-        prevStudiedLen
+        prevRetryCount
       };
 
       store.set("yk_srs", SRS);
@@ -976,16 +944,6 @@
       const u = lastUndo;
       lastUndo = null;
 
-      if (u.isTest) {
-        testRecords.length = u.prevTestLen;
-        knownCount = u.prevKnownCount;
-        queue.length = u.prevQueueLen;
-        idx = u.prevIdx;
-        reopenAnswerOnUndo = true;
-        renderQuestion();
-        return;
-      }
-
       if (u.prevSrs) SRS[u.key] = u.prevSrs;
       else delete SRS[u.key];
       store.set("yk_srs", SRS);
@@ -996,7 +954,6 @@
       if (u.requeued) {
         queue.length = u.prevQueueLen;
       }
-      studiedItems.length = u.prevStudiedLen;
       knownCount = u.prevKnownCount;
       idx = u.prevIdx;
       reopenAnswerOnUndo = true;
@@ -1020,6 +977,23 @@
       updateHomeUI();
     };
     $("startBtn").onclick = startSession;
+
+    $("shareBtn").onclick = async () => {
+      const text = buildShareText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ text });
+          $("shareStatus").textContent = "已打开分享";
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        $("shareStatus").textContent = "已复制，可粘贴到 LINE";
+      } catch {
+        $("shareStatus").textContent = "复制失败";
+      }
+    };
 
     $("backHome").onclick = () => { stopRecordingIfNeeded(); showScreen("homeScreen"); updateHomeUI(); };
     $("revealBtn").onclick = () => {
@@ -1053,6 +1027,7 @@
     };
     $("btnKnow").onclick = () => applyGrade(true);
     $("btnAgain").onclick = () => applyGrade(false);
+    $("btnNextTest").onclick = nextTestQuestion;
 
     $("undoBtn").onclick = undoLast;
     document.addEventListener("keydown", (e) => {
@@ -1063,29 +1038,11 @@
       }
     });
 
-    $("shareBtn").onclick = async () => {
-      const text = buildShareText();
-      if (navigator.share) {
-        try {
-          await navigator.share({ text });
-          $("shareStatus").textContent = "已打开分享";
-          return;
-        } catch {}
-      }
-      try {
-        await navigator.clipboard.writeText(text);
-        $("shareStatus").textContent = "已复制，可粘贴到 LINE";
-      } catch {
-        $("shareStatus").textContent = "复制失败";
-      }
-    };
-
     $("endHome").onclick = () => { showScreen("homeScreen"); updateHomeUI(); };
     $("endAgain").onclick = startSession;
 
     loadManifest().catch(() => {
       $("lessonChecks").innerHTML = `<span class="muted">题库加载失败，请确认 corpus/index.json</span>`;
-      $("statsText").textContent = "";
     });
   </script>
 </body>
